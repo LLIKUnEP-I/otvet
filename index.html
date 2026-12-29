@@ -953,6 +953,38 @@
       margin-top: 16px;
     }
 
+    .footer-reset-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .footer-reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(158, 181, 199, 0.85);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .footer-reset-btn:hover {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(244, 211, 138, 0.4);
+      color: #ffffff;
+    }
+
+    .footer-reset-btn:active {
+      transform: scale(0.97);
+    }
+
     /* Адаптация под узкие экраны */
     @media (max-width: 390px) {
       .app-shell { padding: 12px 10px 28px; }
@@ -999,6 +1031,9 @@
     <section id="app-card" class="card"></section>
 
     <div class="footer-note">Самара • Зима 2026/2027 • Собрано с юмором и без обязательств</div>
+    <div class="footer-reset-wrap">
+      <button class="footer-reset-btn" type="button" onclick="confirmResetAllProgress()">🔄 Начать заново</button>
+    </div>
   </main>
 
   <script>
@@ -1873,11 +1908,56 @@
       clearRigTimers();
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       state = getDefaultState();
+      activeInlineJoke = null;
+      if (inlineJokeFadeTimer) clearTimeout(inlineJokeFadeTimer);
+      if (inlineJokeHideTimer) clearTimeout(inlineJokeHideTimer);
       closePrankModal();
       stopCelebrationParticles();
       d20Engine.setFaceInstant(20);
-      showBottomToast('Прогресс сброшен — можно тестить заново');
+      showBottomToast('Всё сброшено — можно проходить заново ✨');
       render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function confirmResetAllProgress() {
+      if (state.d20.isRolling || state.d20.rigPhase !== 'none') return;
+      if (state.screen === 'd20' && state.d20.prankStage === 'broken_screen') {
+        triggerPrankFixModal();
+        return;
+      }
+      if (isPrankLocked()) return;
+
+      playSoundClick();
+      const overlay = document.getElementById('prank-modal');
+      const box = document.getElementById('prank-modal-box');
+      const icon = document.getElementById('prank-modal-icon');
+      const code = document.getElementById('prank-modal-code');
+      const title = document.getElementById('prank-modal-title');
+      const text = document.getElementById('prank-modal-text');
+      const btn = document.getElementById('prank-modal-btn');
+      const secBtn = document.getElementById('prank-modal-btn-secondary');
+
+      box.className = 'modal-box fix-style';
+      icon.textContent = '🔄';
+      code.style.display = 'none';
+      title.textContent = 'Начать всё заново?';
+      text.textContent = 'Все выбранные варианты, счётчик бросков d20 и сохранённые трофеи сбросятся — сайт вернётся к самому старту.';
+      btn.className = 'modal-btn fix-btn';
+      btn.textContent = 'Да, начать заново';
+      btn.onclick = function () {
+        playSoundClick();
+        resetAllProgress();
+      };
+
+      secBtn.style.display = 'block';
+      secBtn.className = 'modal-btn ghost-btn';
+      secBtn.textContent = 'Отмена';
+      secBtn.onclick = function () {
+        playSoundClick();
+        closePrankModal();
+      };
+
+      overlay.classList.add('open');
     }
 
     /* ==============================================================

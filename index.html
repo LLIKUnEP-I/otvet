@@ -3009,40 +3009,13 @@
         : 'Букет цветов! (Официально починено за 5 тыщ)';
     }
 
-    function buildTelegramText() {
-      const lines = ['❄️ Официальный ответ на вопрос «а ты мне что?»', ''];
-      const rows = buildSummaryLines();
-
-      rows.forEach(r => {
-        lines.push(`• ${r.label}: ${r.value}`);
-      });
-
-      if (state.nat20Flowers) {
-        lines.push('');
-        lines.push(`🌸 БОНУС ЗА КРИТ 20: ${getFlowersBonusText()}`);
-      }
-
-      if (rows.length === 0 && !state.nat20Flowers) {
-        lines.push('• Пока просто присматриваюсь :)');
-      }
-
-      lines.push('');
-      lines.push('Одобрено, обжалованию не подлежит ✅');
-      return lines.join('\n');
+    function encodeTelegramParam(str) {
+      return encodeURIComponent(str).replace(/[!'()*]/g, c =>
+        '%' + c.charCodeAt(0).toString(16).toUpperCase()
+      );
     }
 
-    function sendToTelegram() {
-      playSoundClick();
-      const text = encodeURIComponent(buildTelegramText());
-      const url = TELEGRAM_USERNAME
-        ? `https://t.me/${TELEGRAM_USERNAME}?text=${text}`
-        : `https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${text}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
-    function copyReceiptText() {
-      playSoundClick();
-      const text = buildTelegramText();
+    function silentCopyText(text) {
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -3053,12 +3026,64 @@
         ta.select();
         const ok = document.execCommand('copy');
         document.body.removeChild(ta);
-        if (ok) {
-          showBottomToast('📋 Текст квитанции скопирован!');
-        } else {
-          showBottomToast('Нажми «Отправить в Telegram» — текст подставится сам');
-        }
+        return ok;
       } catch (e) {
+        return false;
+      }
+    }
+
+    function buildTelegramText() {
+      const lines = ['❄️ Ответ: «а ты мне что?»'];
+      const rows = buildSummaryLines();
+
+      rows.forEach(r => {
+        lines.push(`• ${r.label}: ${r.value}`);
+      });
+
+      if (state.nat20Flowers) {
+        const bonus = state.nat20Rigged
+          ? 'Букет (5 тыщ + должок за куб 😉)'
+          : 'Букет (5 тыщ)';
+        lines.push(`🌸 Крит 20: ${bonus}`);
+      }
+
+      if (rows.length === 0 && !state.nat20Flowers) {
+        lines.push('• Пока присматриваюсь :)');
+      }
+
+      lines.push('Одобрено ✅');
+      return lines.join('\n');
+    }
+
+    function sendToTelegram() {
+      playSoundClick();
+      const rawText = buildTelegramText();
+      const copied = silentCopyText(rawText);
+      const encoded = encodeTelegramParam(rawText);
+      const webUrl = TELEGRAM_USERNAME
+        ? `https://t.me/${TELEGRAM_USERNAME}?text=${encoded}`
+        : `https://t.me/share/url?url=${encodeTelegramParam(' ')}&text=${encoded}`;
+
+      showBottomToast(
+        copied
+          ? '📋 Текст скопирован — открываю Telegram...'
+          : '✈️ Открываю Telegram...'
+      );
+
+      // На телефоне и в некоторых браузерах t.me?text= игнорирует длинный текст,
+      // поэтому текст уже в буфере — можно просто вставить (Ctrl+V / Вставить).
+      const win = window.open(webUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        window.location.href = webUrl;
+      }
+    }
+
+    function copyReceiptText() {
+      playSoundClick();
+      const ok = silentCopyText(buildTelegramText());
+      if (ok) {
+        showBottomToast('📋 Текст квитанции скопирован!');
+      } else {
         showBottomToast('Нажми «Отправить в Telegram» — текст подставится сам');
       }
     }

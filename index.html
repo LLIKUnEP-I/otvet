@@ -1,0 +1,3634 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Официальный ответ • Зима 2026/2027</title>
+  <meta property="og:title" content="Официальный ответ на вопрос «а ты мне что?»">
+  <meta property="og:description" content="Интерактивное зимнее меню • Самара 2026/2027">
+  <style>
+    /* ============================
+       ДИЗАЙН-ТОКЕНЫ И БАЗОВЫЕ СТИЛИ
+       ============================ */
+    :root {
+      --bg-deep: #07131c;
+      --bg-mid: #0d2230;
+      --card-bg: rgba(15, 31, 45, 0.86);
+      --card-border: rgba(244, 211, 138, 0.24);
+      --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --gold: #f4d38a;
+      --gold-strong: #ffcf5c;
+      --gold-soft: rgba(244, 211, 138, 0.14);
+      --ice: #bfe7ff;
+      --text-main: #f3f7fa;
+      --text-muted: #9eb5c7;
+      --danger: #ff6b6b;
+      --danger-soft: rgba(255, 107, 107, 0.14);
+      --success: #63e6be;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at 20% 10%, #153549 0%, var(--bg-mid) 40%, var(--bg-deep) 100%);
+      overflow-x: hidden;
+      line-height: 1.48;
+    }
+
+    /* Фоновые холсты для снега и эффектов крита */
+    #snow-canvas,
+    #fx-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #snow-canvas { z-index: 1; }
+    #fx-canvas { z-index: 50; }
+
+    /* Мягкое новогоднее свечение */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(600px circle at 85% 15%, rgba(244, 211, 138, 0.09), transparent 60%),
+        radial-gradient(500px circle at 15% 85%, rgba(69, 170, 155, 0.10), transparent 60%);
+    }
+
+    /* Основной контейнер приложения */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 18px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Новогодняя гирлянда сверху карточки */
+    .garland {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 18px;
+      margin-bottom: -8px;
+      position: relative;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .bulb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: twinkle 2.8s infinite ease-in-out;
+    }
+
+    .bulb:nth-child(odd) {
+      background: #ffd166;
+      box-shadow: 0 0 12px #ffd166, 0 0 22px rgba(255, 209, 102, 0.6);
+    }
+
+    .bulb:nth-child(even) {
+      background: #7ce8ff;
+      box-shadow: 0 0 12px #7ce8ff, 0 0 22px rgba(124, 232, 255, 0.55);
+      animation-delay: 1.4s;
+    }
+
+    .bulb:nth-child(3n) {
+      background: #ff8fa3;
+      box-shadow: 0 0 12px #ff8fa3, 0 0 22px rgba(255, 143, 163, 0.55);
+      animation-delay: 0.7s;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    /* Главная карточка */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--card-shadow);
+      padding: 22px 20px 24px;
+      position: relative;
+      overflow: hidden;
+      animation: cardFadeIn 0.32s ease;
+    }
+
+    .card.nat20-glow {
+      border-color: rgba(255, 207, 92, 0.72);
+      box-shadow: 0 0 42px rgba(255, 207, 92, 0.28), var(--card-shadow);
+    }
+
+    .card.glitch-card {
+      border-color: rgba(255, 107, 107, 0.45);
+      background: rgba(22, 22, 28, 0.94);
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Верхняя панель навигации */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      min-height: 36px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:active { transform: scale(0.97); }
+
+    .step-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(244, 211, 138, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Бейджи сохранённых трофеев и выборов */
+    .status-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      line-height: 1.25;
+    }
+
+    .badge-flowers {
+      background: linear-gradient(135deg, rgba(255, 207, 92, 0.22), rgba(255, 143, 163, 0.22));
+      border: 1px solid rgba(255, 207, 92, 0.55);
+      color: #ffe8a3;
+      box-shadow: 0 0 16px rgba(255, 207, 92, 0.18);
+    }
+
+    .badge-remote {
+      background: rgba(124, 232, 255, 0.12);
+      border: 1px solid rgba(124, 232, 255, 0.32);
+      color: var(--ice);
+    }
+
+    /* Заголовки экрана */
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    h1, h2 {
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.24;
+      color: #ffffff;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* Кнопки выбора */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.035));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      color: var(--text-main);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option-btn:hover {
+      border-color: rgba(244, 211, 138, 0.55);
+      background: linear-gradient(180deg, rgba(244, 211, 138, 0.13), rgba(255, 255, 255, 0.05));
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    }
+
+    .option-btn:active { transform: scale(0.985); }
+
+    .option-btn.accent-d20 {
+      background: linear-gradient(135deg, rgba(244, 211, 138, 0.17), rgba(114, 92, 244, 0.18));
+      border-color: rgba(244, 211, 138, 0.42);
+    }
+
+    .option-btn.accent-d20:hover {
+      border-color: var(--gold-strong);
+      box-shadow: 0 0 24px rgba(244, 211, 138, 0.22);
+    }
+
+    .option-btn.primary-action {
+      background: linear-gradient(135deg, #f4c96b, #e39f3b);
+      border-color: #ffe299;
+      color: #161108;
+      justify-content: center;
+      text-align: center;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(227, 159, 59, 0.32);
+    }
+
+    .option-btn.primary-action:hover {
+      background: linear-gradient(135deg, #ffd77d, #eea943);
+      color: #161108;
+    }
+
+    .option-btn.primary-action .opt-title { color: #161108; }
+    .option-btn.primary-action .opt-desc { color: rgba(22, 17, 8, 0.78); }
+
+    .option-btn.tg-action {
+      background: linear-gradient(135deg, #2aabee, #1d8ec8);
+      border-color: rgba(154, 224, 255, 0.45);
+      color: #ffffff;
+      justify-content: center;
+      text-align: center;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(42, 171, 238, 0.32);
+    }
+
+    .option-btn.tg-action:hover {
+      background: linear-gradient(135deg, #37b7fa, #2298d6);
+      border-color: #bceaff;
+    }
+
+    .option-btn.secondary-action {
+      justify-content: center;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .opt-icon {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+    }
+
+    .opt-body { flex: 1; min-width: 0; }
+
+    .opt-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .opt-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .opt-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(244, 211, 138, 0.14);
+      color: var(--gold);
+    }
+
+    .opt-arrow {
+      flex-shrink: 0;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 18px;
+      font-weight: 700;
+      transition: transform 0.2s ease;
+    }
+
+    .option-btn:hover .opt-arrow {
+      transform: translateX(3px);
+      color: var(--gold);
+    }
+
+    /* Поле ввода для «Свой вариант» */
+    .custom-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(6, 16, 24, 0.72);
+      border: 1px solid rgba(244, 211, 138, 0.3);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .custom-textarea:focus {
+      border-color: var(--gold-strong);
+      box-shadow: 0 0 0 3px rgba(244, 211, 138, 0.16);
+    }
+
+    /* ============================
+       ЭКРАН D20 И 3D-АРЕНА
+       ============================ */
+    .d20-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 6px 0 4px;
+    }
+
+    /* Манящая плашка-спойлер в блоке d20 */
+    .d20-teaser {
+      width: 100%;
+      margin: 6px 0 8px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 207, 92, 0.14), rgba(114, 92, 244, 0.14));
+      border: 1px solid rgba(255, 207, 92, 0.42);
+      color: #ffe8a8;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: 0 0 18px rgba(255, 207, 92, 0.10);
+    }
+
+    /* Мини-арена для 3D-куба, отскоков и балансировки на ребре */
+    .d20-arena {
+      position: relative;
+      width: 100%;
+      height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 14px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.05);
+      background: radial-gradient(circle at center, rgba(244, 211, 138, 0.05), transparent 70%);
+      overflow: hidden;
+      transition: height 0.28s ease, border-color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .d20-arena.rig-active {
+      height: 238px;
+      border-color: rgba(255, 207, 92, 0.5);
+      background: radial-gradient(circle at center, rgba(255, 207, 92, 0.10), rgba(6, 16, 24, 0.65));
+      box-shadow: inset 0 0 28px rgba(255, 207, 92, 0.14), 0 0 24px rgba(255, 207, 92, 0.14);
+    }
+
+    #d20-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .edge-bubble {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.75) translateY(8px);
+      background: linear-gradient(135deg, #ffd166, #f4a261);
+      color: #1c1205;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 7px 15px;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(255, 209, 102, 0.45);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
+      transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.22, 1.45, 0.36, 1);
+    }
+
+    .edge-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0 6px;
+      border-style: solid;
+      border-color: #f4a261 transparent transparent transparent;
+    }
+
+    .edge-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1) translateY(0);
+    }
+
+    .d20-result-box {
+      width: 100%;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: left;
+    }
+
+    .d20-result-box.crit1 {
+      background: var(--danger-soft);
+      border-color: rgba(255, 107, 107, 0.45);
+    }
+
+    .d20-result-box.nat20 {
+      background: linear-gradient(135deg, rgba(255, 207, 92, 0.2), rgba(255, 138, 168, 0.16));
+      border-color: rgba(255, 207, 92, 0.65);
+      box-shadow: 0 0 28px rgba(255, 207, 92, 0.18);
+    }
+
+    .d20-result-box.broken {
+      background: rgba(255, 70, 70, 0.08);
+      border: 1px dashed rgba(255, 107, 107, 0.55);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .d20-result-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .d20-result-text {
+      font-size: 14px;
+      color: #dce7f0;
+      line-height: 1.48;
+    }
+
+    /* Полоска «Загрузки удачи» */
+    .luck-box {
+      width: 100%;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(255, 207, 92, 0.12), rgba(114, 92, 244, 0.14));
+      border: 1px solid rgba(255, 207, 92, 0.45);
+      text-align: left;
+    }
+
+    .luck-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffe8a3;
+    }
+
+    .luck-bar-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(6, 16, 24, 0.72);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 10px;
+    }
+
+    .luck-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f4c96b, #ff8fa3, #ffe484);
+      box-shadow: 0 0 14px rgba(255, 207, 92, 0.65);
+      transition: width 0.08s linear;
+    }
+
+    .luck-phrase {
+      font-size: 14px;
+      font-weight: 600;
+      color: #eef5fb;
+      min-height: 22px;
+    }
+
+    /* Скромная кнопка «Хочу 20 👉👈» */
+    .want20-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .want20-btn {
+      background: rgba(255, 207, 92, 0.09);
+      border: 1px dashed rgba(255, 207, 92, 0.55);
+      color: #ffe8a8;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: var(--transition);
+      animation: cardFadeIn 0.35s ease;
+    }
+
+    .want20-btn:hover {
+      background: rgba(255, 207, 92, 0.18);
+      border-color: var(--gold-strong);
+      transform: translateY(-1px);
+    }
+
+    .card.shake-hit {
+      animation: cardShakeHit 0.24s ease;
+    }
+
+    @keyframes cardShakeHit {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-5px, 3px); }
+      50% { transform: translate(5px, -3px); }
+      75% { transform: translate(-2px, 2px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    /* Тестовая панель разработчика */
+    .dev-panel {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.15);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .dev-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(244, 211, 138, 0.35);
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .dev-btn:hover {
+      background: rgba(244, 211, 138, 0.14);
+    }
+
+    /* ============================
+       ФИНАЛЬНАЯ КВИТАНЦИЯ / КУПОН
+       ============================ */
+    .receipt {
+      background: linear-gradient(180deg, #12283a 0%, #0d1f2d 100%);
+      border: 1px solid rgba(244, 211, 138, 0.42);
+      border-radius: 20px;
+      padding: 20px 18px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .receipt::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #f4d38a, #7ce8ff, #ff8fa3, #f4d38a);
+    }
+
+    .receipt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed rgba(244, 211, 138, 0.28);
+    }
+
+    .receipt-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+
+    .receipt-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .stamp {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #63e6be;
+      border: 2px solid #63e6be;
+      border-radius: 8px;
+      padding: 4px 7px;
+      transform: rotate(-7deg);
+      white-space: nowrap;
+      opacity: 0.9;
+    }
+
+    .receipt-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .receipt-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+
+    .receipt-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .receipt-bonus {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 207, 92, 0.2), rgba(255, 143, 163, 0.16));
+      border: 1px solid rgba(255, 207, 92, 0.55);
+    }
+
+    .receipt-bonus .receipt-label { color: #ffe399; }
+    .receipt-bonus .receipt-value { color: #fff6d9; }
+
+    /* ============================
+       ВНУТРЕННЯЯ ПЛАШКА-ПОДКОЛКА И ТОСТ
+       ============================ */
+    .joke-banner-inline {
+      width: 100%;
+      margin: -4px 0 14px;
+      background: linear-gradient(135deg, #271b3d, #1b2845);
+      border: 1.5px solid var(--gold-strong);
+      color: #fff8e6;
+      padding: 11px 15px;
+      border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), 0 0 18px rgba(255, 207, 92, 0.22);
+      font-size: 14px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .joke-banner-inline.show {
+      display: flex;
+      animation: jokePopIn 0.34s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    .joke-banner-inline.fading {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+    }
+
+    @keyframes jokePopIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .toast-bottom {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      z-index: 95;
+      background: rgba(16, 36, 52, 0.96);
+      border: 1px solid rgba(99, 230, 190, 0.5);
+      color: #e8fff7;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transition: all 0.28s ease;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast-bottom.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ============================
+       МОДАЛЬНЫЕ ОКНА (503 / 5 ТЫЩ / ПРЕДУПРЕЖДЕНИЕ)
+       ============================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(4, 10, 16, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 22px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.28s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-box.error-style {
+      background: #1a1c24;
+      border: 1.5px solid rgba(255, 107, 107, 0.55);
+    }
+
+    .modal-box.fix-style {
+      background: linear-gradient(160deg, #1a2d3d 0%, #172133 100%);
+      border: 1.5px solid var(--gold-strong);
+      box-shadow: 0 0 42px rgba(255, 207, 92, 0.32), 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+      line-height: 1;
+    }
+
+    .modal-code {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ff8e8e;
+      background: rgba(255, 107, 107, 0.14);
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .modal-text {
+      font-size: 14px;
+      color: #c7d5e2;
+      margin-bottom: 20px;
+      line-height: 1.48;
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .modal-btn.err-btn {
+      background: #ff5c5c;
+      color: #ffffff;
+    }
+
+    .modal-btn.err-btn:hover { background: #ff7373; }
+
+    .modal-btn.fix-btn {
+      background: linear-gradient(135deg, #ffd166, #eb9f34);
+      color: #1a1206;
+      box-shadow: 0 8px 24px rgba(255, 209, 102, 0.35);
+    }
+
+    .modal-btn.fix-btn:hover { filter: brightness(1.06); }
+
+    .modal-btn.ghost-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+    }
+
+    .modal-btn.ghost-btn:hover { background: rgba(255, 255, 255, 0.14); }
+
+    /* Подвал */
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: rgba(158, 181, 199, 0.65);
+      margin-top: 16px;
+    }
+
+    /* Адаптация под узкие экраны */
+    @media (max-width: 390px) {
+      .app-shell { padding: 12px 10px 28px; }
+      .card { padding: 18px 14px 20px; border-radius: 20px; }
+      h1, h2 { font-size: 20px; }
+      .option-btn { padding: 12px 12px; gap: 11px; }
+      .opt-icon { width: 36px; height: 36px; font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Фоновое свечение и холсты для снега и эффектов -->
+  <div class="ambient-glow"></div>
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Нижний тост для уведомлений -->
+  <div id="toast-bottom" class="toast-bottom" role="status" aria-live="polite"></div>
+
+  <!-- Модальное окно пранка (Ошибка 503 / «Я всё починил, 5 тыщ с тебя)») и предупреждений -->
+  <div id="prank-modal" class="modal-overlay" aria-modal="true" role="dialog">
+    <div id="prank-modal-box" class="modal-box">
+      <div id="prank-modal-icon" class="modal-icon"></div>
+      <div id="prank-modal-code" class="modal-code" style="display:none;"></div>
+      <div id="prank-modal-title" class="modal-title"></div>
+      <div id="prank-modal-text" class="modal-text"></div>
+      <button id="prank-modal-btn" class="modal-btn" type="button"></button>
+      <button id="prank-modal-btn-secondary" class="modal-btn" type="button" style="display:none; margin-top:10px;"></button>
+    </div>
+  </div>
+
+  <!-- Главная оболочка -->
+  <main class="app-shell">
+    <div class="garland" aria-hidden="true">
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+    </div>
+
+    <section id="app-card" class="card"></section>
+
+    <div class="footer-note">Самара • Зима 2026/2027 • Собрано с юмором и без обязательств</div>
+  </main>
+
+  <script>
+    /* ==============================================================
+       НАСТРОЙКИ (ПЕРЕД ЗАГРУЗКОЙ НА САЙТ ВПИШИ СВОЙ НИК В TELEGRAM)
+       ============================================================== */
+    const TELEGRAM_USERNAME = 'I_NIGGAduy_I'; // Ник в Telegram без @
+    const SHOW_DEV_TEST_BUTTON = false; // Финальная версия: тестовые кнопки скрыты
+    const STORAGE_KEY = 'samara_winter_quest_state_v5';
+    const WANT20_THRESHOLD = 8;         // Через сколько бросков без 20 появится «Хочу 20 👉👈»
+
+    /* ==============================================================
+       ФРАЗЫ-ПОДКОЛКИ ПРИ ДЕЛЕГИРОВАНИИ ВЫБОРА («Удиви меня» / «Придумай сам»)
+       ============================================================== */
+    const DELEGATE_JOKE_PHRASES = [
+      'Любишь усложнять 😭',
+      'Ну и для кого я делал выбор? 😑',
+      'Я тут целое дерево нарисовал, а ты вот так, да? 🙃',
+      'Ответственность успешно переложена ✅'
+    ];
+    let lastJokeIndex = -1;
+    let activeInlineJoke = null;
+    let inlineJokeFadeTimer = null;
+    let inlineJokeHideTimer = null;
+
+    /* ==============================================================
+       ФРАЗЫ ДЛЯ «ЗАГРУЗКИ УДАЧИ» (КНОПКА «Хочу 20 👉👈»)
+       ============================================================== */
+    const LUCK_LOAD_PHRASES = [
+      'Оформляю на тебя кредит...',
+      'Даю взятку богам удачи...',
+      'Ворую удачу у остальной партии...',
+      'Дай-ка вдохновение барда...',
+      'Меняю полотно реальности...',
+      'Готово! Держись...'
+    ];
+
+    /* ==============================================================
+       МИНИ-SVG ИКОНКА D20 (ДЛЯ КНОПОК МЕНЮ)
+       ============================================================== */
+    function getD20IconSVG(size = 24, label = '20', theme = 'gold') {
+      let stroke = '#f4d38a';
+      let fillOuter = 'rgba(244, 211, 138, 0.16)';
+      let fillInner = 'rgba(244, 211, 138, 0.24)';
+      let textFill = '#fff4d1';
+
+      if (theme === 'broken') {
+        stroke = '#8c96a4';
+        fillOuter = 'rgba(130, 140, 155, 0.14)';
+        fillInner = 'rgba(100, 108, 120, 0.18)';
+        textFill = '#adb5bd';
+      }
+
+      return `
+        <svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" style="display:block;">
+          <polygon points="50,5 91,27.5 91,72.5 50,95 9,72.5 9,27.5"
+                   fill="${fillOuter}" stroke="${stroke}" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="50,24 76,68 24,68"
+                   fill="${fillInner}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"/>
+          <line x1="50" y1="5" x2="50" y2="24" stroke="${stroke}" stroke-width="2.2"/>
+          <line x1="91" y1="27.5" x2="50" y2="24" stroke="${stroke}" stroke-width="2"/>
+          <line x1="9" y1="27.5" x2="50" y2="24" stroke="${stroke}" stroke-width="2"/>
+          <line x1="91" y1="27.5" x2="76" y2="68" stroke="${stroke}" stroke-width="2"/>
+          <line x1="9" y1="27.5" x2="24" y2="68" stroke="${stroke}" stroke-width="2"/>
+          <line x1="91" y1="72.5" x2="76" y2="68" stroke="${stroke}" stroke-width="2.2"/>
+          <line x1="9" y1="72.5" x2="24" y2="68" stroke="${stroke}" stroke-width="2.2"/>
+          <line x1="50" y1="95" x2="76" y2="68" stroke="${stroke}" stroke-width="2"/>
+          <line x1="50" y1="95" x2="24" y2="68" stroke="${stroke}" stroke-width="2"/>
+          <text x="50" y="59" text-anchor="middle" fill="${textFill}"
+                font-size="22" font-weight="900"
+                font-family="Inter, system-ui, sans-serif">${label}</text>
+        </svg>
+      `;
+    }
+
+    /* ==============================================================
+       ЗВУКОВЫЕ ЭФФЕКТЫ (WEB AUDIO API — ПОЛНОСТЬЮ АВТОНОМНО)
+       ============================================================== */
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, startOffset, duration, type = 'sine', gainVal = 0.08) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const now = ctx.currentTime + startOffset;
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playSoundClick() {
+      playTone(540, 0, 0.07, 'triangle', 0.045);
+    }
+
+    function playSoundJoke() {
+      playTone(460, 0, 0.09, 'triangle', 0.07);
+      playTone(390, 0.09, 0.14, 'triangle', 0.07);
+    }
+
+    function playSoundRoll() {
+      for (let i = 0; i < 7; i++) {
+        playTone(210 + Math.random() * 250, i * 0.085, 0.06, 'square', 0.024);
+      }
+    }
+
+    function playSoundWallHit(pitchBoost = 0) {
+      playTone(150 + pitchBoost, 0, 0.12, 'triangle', 0.10);
+      playTone(420 + pitchBoost * 2, 0.01, 0.08, 'sine', 0.05);
+    }
+
+    function playSoundLuckTick(stepIdx) {
+      playTone(320 + stepIdx * 55, 0, 0.12, 'triangle', 0.045);
+    }
+
+    function playSoundEdgeTension() {
+      playTone(330, 0, 0.45, 'sine', 0.05);
+      playTone(495, 0.15, 0.45, 'sine', 0.04);
+    }
+
+    function playSoundCrit1() {
+      playTone(290, 0, 0.22, 'sawtooth', 0.06);
+      playTone(230, 0.18, 0.26, 'sawtooth', 0.06);
+      playTone(170, 0.36, 0.42, 'sawtooth', 0.06);
+    }
+
+    function playSoundLuteNat20() {
+      const notes = [261.63, 329.63, 392.0, 493.88, 523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        playTone(n, idx * 0.065, 0.65, 'triangle', 0.085);
+      });
+    }
+
+    function playSoundErrorGlitch() {
+      playTone(165, 0, 0.16, 'sawtooth', 0.08);
+      playTone(135, 0.12, 0.25, 'square', 0.07);
+    }
+
+    function playSoundFixed() {
+      playTone(392, 0, 0.12, 'triangle', 0.08);
+      playTone(523.25, 0.1, 0.14, 'triangle', 0.08);
+      playTone(659.25, 0.2, 0.22, 'triangle', 0.09);
+      playTone(783.99, 0.32, 0.45, 'sine', 0.09);
+    }
+
+    /* ==============================================================
+       ДЕРЕВО ВАРИАНТОВ (ВСЕ ВЕТКИ И ФИНАЛЬНЫЕ ТЕКСТЫ)
+       ============================================================== */
+    const TREE = {
+      root: {
+        eyebrow: 'Зима 2026/2027 • Спецвыпуск',
+        title: 'Официальный ответ на вопрос «а ты мне что?»',
+        subtitle: 'Выбирай режим — никакой бюрократии, всё можно перетыкать сколько угодно раз.',
+        stepLabel: 'Старт',
+        options: [
+          {
+            icon: '🌍',
+            title: 'Пока мы в разных городах',
+            desc: 'Что можно провернуть прямо сейчас на расстоянии',
+            next: 'remote_root'
+          },
+          {
+            icon: '❄️',
+            title: 'В Самаре (в январе)',
+            desc: 'Официальный антистресс-перерыв между экзаменами',
+            tag: 'Сессия подождёт',
+            next: 'samara_root'
+          },
+          {
+            isD20: true,
+            title: 'Кинуть d20 (пусть решает куб)',
+            desc: 'Если лень выбирать — доверимся великому рандому',
+            accent: 'accent-d20',
+            action: 'open_d20'
+          },
+          {
+            icon: '🎁',
+            title: 'Удиви меня / Придумай сам',
+            desc: 'Скинуть всю ответственность на меня',
+            delegateJoke: true,
+            record: { category: 'samara', key: 'activity', value: 'Удиви меня (выбираю сам)' },
+            next: 'food_ask'
+          },
+          {
+            icon: '✍️',
+            title: 'Свой вариант',
+            desc: 'Если в голове уже есть идеальная идея',
+            next: 'custom_input'
+          }
+        ]
+      },
+
+      /* --- ВЕТКА А: ПОКА МЫ В РАЗНЫХ ГОРОДАХ --- */
+      remote_root: {
+        eyebrow: 'Прямо сейчас • На расстоянии',
+        title: 'Чем займёмся, пока мы не в Самаре?',
+        subtitle: 'Три лёгких варианта без обязаловки — выбирай по настроению.',
+        stepLabel: 'Онлайн',
+        options: [
+          {
+            icon: '🧪',
+            title: 'Пройти забавные тесты и поугарать',
+            desc: 'От «какой ты хлеб» до странных психологических тестов с обсуждением',
+            record: { category: 'remote', value: 'Пройти забавные тесты и поугарать' },
+            next: 'remote_bridge'
+          },
+          {
+            icon: '🎮',
+            title: 'Кооп-игра вдвоём',
+            desc: 'Залипнуть во что-нибудь недушное на пару часов',
+            record: { category: 'remote', value: 'Кооп-игра вдвоём' },
+            next: 'remote_bridge'
+          },
+          {
+            icon: '📦',
+            title: 'Дистанционный подгон',
+            desc: 'Пришлю что-нибудь приятное прямо в твой город',
+            next: 'remote_gift'
+          },
+          {
+            icon: '🗓️',
+            title: 'Просто должок на январь',
+            desc: 'Если онлайн сейчас не хочется — сразу к Самаре. А вообще можно выбрать пункт сверху И ещё план на январь, они суммируются!',
+            next: 'samara_root'
+          }
+        ]
+      },
+
+      remote_gift: {
+        eyebrow: 'Дистанционный подгон',
+        title: 'Какой подгон звучит лучше?',
+        subtitle: 'Можно конкретно, а можно скинуть выбор на меня.',
+        stepLabel: 'Подгон',
+        options: [
+          {
+            icon: '☕',
+            title: 'Доставка кофе / вкусняшек',
+            desc: 'Привезут прямо к двери под вечерний чилл',
+            record: { category: 'remote', value: 'Дистанционный подгон: доставка кофе / вкусняшек' },
+            next: 'remote_bridge'
+          },
+          {
+            icon: '🛍️',
+            title: 'Небольшой сюрприз на Ozon / WB',
+            desc: 'Закину приятную мелочь в ближайший пункт выдачи',
+            record: { category: 'remote', value: 'Дистанционный подгон: сюрприз на Ozon / WB' },
+            next: 'remote_bridge'
+          },
+          {
+            icon: '🪄',
+            title: 'Удиви меня сам',
+            desc: 'Выбирай на свой вкус, я доверяюсь',
+            delegateJoke: true,
+            record: { category: 'remote', value: 'Дистанционный подгон: сюрприз на мой вкус' },
+            next: 'remote_bridge'
+          }
+        ]
+      },
+
+      remote_bridge: {
+        eyebrow: 'Записано в квитанцию ✨',
+        title: 'А как насчёт плана на январь?',
+        subtitle: 'Онлайн-пункт я уже сохранил. Не хочешь заодно присмотреть, куда сходим в Самаре, когда приедем на сессию?',
+        stepLabel: 'Ещё шаг?',
+        options: [
+          {
+            icon: '❄️',
+            title: 'Да, погнали посмотрим варианты в Самаре',
+            desc: 'Оба выбора красиво попадут в одну итоговую квитанцию',
+            next: 'samara_root'
+          },
+          {
+            icon: '🎫',
+            title: 'Пока хватит — оформим квитанцию',
+            desc: 'Сформировать готовый купон и отправить в Telegram',
+            next: 'receipt'
+          }
+        ]
+      },
+
+      /* --- ВЕТКА Б: В САМАРЕ (ЯНВАРЬ) --- */
+      samara_root: {
+        eyebrow: 'Самара • Январь',
+        title: 'Как устроим передышку от сессии?',
+        subtitle: 'Выбирай формат — подробности и еду уточним на следующих шагах.',
+        stepLabel: 'Самара • 1/3',
+        options: [
+          {
+            icon: '⛸️',
+            title: 'Пойти на каток',
+            desc: 'Классика зимы — подышать морозным воздухом и не упасть',
+            record: { category: 'samara', key: 'activity', value: 'Каток' },
+            next: 'samara_rink'
+          },
+          {
+            icon: '🎬',
+            title: 'Кино (НЕ Российский кинематограф)',
+            desc: 'В январе в Космопорте выходят нормальные фильмы, честно',
+            tag: 'С 10+ января норм прокат',
+            record: { category: 'samara', key: 'activity', value: 'Кинотеатр' },
+            next: 'samara_cinema'
+          },
+          {
+            icon: '🛋️',
+            title: 'Ленивый киновечер дома',
+            desc: 'Как в старые добрые у меня дома — вкусняшки идут по базе',
+            tag: 'В тепле и без суеты',
+            record: { category: 'samara', key: 'activity', value: 'Ленивый киновечер дома' },
+            next: 'samara_home_genre'
+          },
+          {
+            icon: '♨️',
+            title: 'Самарские термы',
+            desc: 'Отмокнуть в горячих бассейнах и банях — лучший антистресс от сессии',
+            record: { category: 'samara', key: 'activity', value: 'Самарские термы' },
+            next: 'samara_termy'
+          },
+          {
+            icon: '🏭',
+            title: 'Интересная экскурсия',
+            desc: 'Жигулёвский завод с дегустацией, Бункер Сталина или гастро-тема',
+            record: { category: 'samara', key: 'activity', value: 'Экскурсия' },
+            next: 'samara_excursion'
+          },
+          {
+            icon: '🧣',
+            title: 'Зимняя прогулка по Самаре',
+            desc: 'Набережная, украшенный центр и горячий напиток в руках',
+            record: { category: 'samara', key: 'activity', value: 'Зимняя прогулка' },
+            next: 'samara_walk'
+          },
+          {
+            icon: '🎳',
+            title: 'В тепле с движухой',
+            desc: 'Боулинг или квест-комната, чтобы выпустить пар после экзаменов',
+            record: { category: 'samara', key: 'activity', value: 'Движуха в тепле' },
+            next: 'samara_active'
+          },
+          {
+            icon: '🎁',
+            title: 'Удиви меня / Придумай сам',
+            desc: 'Не хочу думать, предлагай готовый маршрут',
+            delegateJoke: true,
+            record: { category: 'samara', key: 'activity', value: 'Сюрприз (придумываю сам)' },
+            next: 'food_ask'
+          }
+        ]
+      },
+
+      samara_rink: {
+        eyebrow: 'Каток в Самаре',
+        title: 'На какой каток пойдём?',
+        subtitle: 'Прокат коньков организуем на месте, так что думаем только про атмосферу.',
+        stepLabel: 'Самара • 2/3',
+        options: [
+          {
+            icon: '✨',
+            title: 'Открытый под небом',
+            desc: 'Площадь Куйбышева или набережная — ёлка, огоньки и снег',
+            record: { category: 'samara', key: 'detail', value: 'Открытый каток (Куйбышева / набережная)' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🏟️',
+            title: 'Крытый каток',
+            desc: 'Чтобы не отморозить нос, если январь решит устроить -25°',
+            record: { category: 'samara', key: 'detail', value: 'Крытый каток (в тепле)' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🌡️',
+            title: 'Решим по погоде',
+            desc: 'Самый адекватный вариант для самарской зимы',
+            record: { category: 'samara', key: 'detail', value: 'Каток выберем по погоде' },
+            next: 'food_ask'
+          }
+        ]
+      },
+
+      samara_cinema: {
+        eyebrow: 'Кино • Январь',
+        title: 'На что пойдём в кинотеатр?',
+        subtitle: 'Проверил афишу с десятых чисел — жить можно.',
+        stepLabel: 'Самара • 2/3',
+        options: [
+          {
+            icon: '🚀',
+            title: 'Громкий блокбастер в Космопорте',
+            desc: '«Дюна: Часть 3» или «Мстители: Доктор Дум» в мягких креслах',
+            record: { category: 'samara', key: 'detail', value: 'Блокбастер в Космопорте (Дюна 3 / Мстители)' },
+            next: 'food_ask'
+          },
+          {
+            icon: '👻',
+            title: 'Хоррор — пощекотать нервы',
+            desc: 'Атмосферно, темно и есть повод дёрнуться от скримера',
+            record: { category: 'samara', key: 'detail', value: 'Хоррор в кинотеатре' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🕵️',
+            title: 'Триллер или драма поадекватнее',
+            desc: '«Призрак оперы», «Бункер» или «Над бездной»',
+            record: { category: 'samara', key: 'detail', value: 'Триллер / драма из январских премьер' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🎞️',
+            title: 'Выберем фильм ближе к делу',
+            desc: 'Посмотрим расписание прямо перед выходом',
+            record: { category: 'samara', key: 'detail', value: 'Выберем фильм ближе к дате' },
+            next: 'food_ask'
+          }
+        ]
+      },
+
+      samara_home_genre: {
+        eyebrow: 'Ленивый киновечер дома',
+        title: 'Что будем смотреть?',
+        subtitle: 'Вкусняшки от меня идут по базе — осталось выбрать жанр.',
+        stepLabel: 'Дома • 1/2',
+        options: [
+          {
+            icon: '🕯️',
+            title: 'Хоррор',
+            desc: 'Выключим свет и посмотрим что-нибудь по-настоящему атмосферное',
+            record: { category: 'samara', key: 'detail', value: 'Хоррор' },
+            next: 'samara_home_food'
+          },
+          {
+            icon: '😂',
+            title: 'Комедия',
+            desc: 'Чтобы полностью отключить голову после экзаменов',
+            record: { category: 'samara', key: 'detail', value: 'Комедия' },
+            next: 'samara_home_food'
+          },
+          {
+            icon: '🔍',
+            title: 'Триллер или детектив',
+            desc: 'Строить теории, кто убийца, ещё до середины фильма',
+            record: { category: 'samara', key: 'detail', value: 'Триллер / детектив' },
+            next: 'samara_home_food'
+          },
+          {
+            icon: '🍿',
+            title: 'Что-нибудь из новинок или классики',
+            desc: 'Кидай 3 варианта — выберем вместе на месте',
+            record: { category: 'samara', key: 'detail', value: 'Выберем из 3 вариантов на месте' },
+            next: 'samara_home_food'
+          }
+        ]
+      },
+
+      samara_home_food: {
+        eyebrow: 'Ленивый киновечер дома',
+        title: 'Базовые вкусняшки будут, а доставку закажем?',
+        subtitle: 'Чипсы, сладкое и напитки уже в комплекте. Если хочется плотно поесть — закажем на дом.',
+        stepLabel: 'Дома • 2/2',
+        options: [
+          {
+            icon: '🥨',
+            title: 'Хватит базовых вкусняшек',
+            desc: 'Ничего лишнего, просто кино и снеки',
+            record: { category: 'samara', key: 'food', value: 'Базовые вкусняшки (без доставки)' },
+            next: 'receipt'
+          },
+          {
+            icon: '🍕',
+            title: 'Закажем пиццу на дом',
+            desc: 'Беспроигрышная классика под фильм',
+            record: { category: 'samara', key: 'food', value: 'Базовые вкусняшки + доставка пиццы' },
+            next: 'receipt'
+          },
+          {
+            icon: '🍣',
+            title: 'Закажем роллы',
+            desc: 'Сет роллов и уютный вечер',
+            record: { category: 'samara', key: 'food', value: 'Базовые вкусняшки + доставка роллов' },
+            next: 'receipt'
+          },
+          {
+            icon: '🍔',
+            title: 'Фастфуд / бургеры на дом',
+            desc: 'Вредно, вкусно, идеально после сессии',
+            record: { category: 'samara', key: 'food', value: 'Базовые вкусняшки + фастфуд на дом' },
+            next: 'receipt'
+          },
+          {
+            icon: '🤷‍♀️',
+            title: 'По настроению — решим на месте',
+            desc: 'Проголодаемся — сразу закажем',
+            record: { category: 'samara', key: 'food', value: 'Базовые вкусняшки, доставку решим на месте' },
+            next: 'receipt'
+          }
+        ]
+      },
+
+      samara_termy: {
+        eyebrow: 'Самарские термы',
+        title: 'В каком темпе поедем?',
+        subtitle: 'Горячие бассейны на морозе и парные — осталось выбрать, на сколько зависнем.',
+        stepLabel: 'Самара • 2/3',
+        options: [
+          {
+            icon: '⏱️',
+            title: 'На пару часов',
+            desc: 'Чисто погреться, отдохнуть и перезагрузиться',
+            record: { category: 'samara', key: 'detail', value: 'На пару часов (погреться и перезагрузиться)' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🌊',
+            title: 'На подольше, без спешки',
+            desc: 'Успеть и в бассейны под небом, и во все бани',
+            record: { category: 'samara', key: 'detail', value: 'На подольше, без спешки' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🗓️',
+            title: 'Посмотрим ближе к дате',
+            desc: 'Решим по силам и расписанию сессии',
+            record: { category: 'samara', key: 'detail', value: 'Длительность решим ближе к дате' },
+            next: 'food_ask'
+          }
+        ]
+      },
+
+      samara_excursion: {
+        eyebrow: 'Экскурсия в Самаре',
+        title: 'Куда сходим за впечатлениями?',
+        subtitle: 'Помню, что завод «Балтика» с дегустацией зашёл на ура — подобрал в таком же духе.',
+        stepLabel: 'Самара • 2/3',
+        options: [
+          {
+            icon: '🍺',
+            title: 'Жигулёвский пивоваренный завод',
+            desc: 'Легендарное место Самары + дегустация в финале',
+            tag: 'Топ после «Балтики»',
+            record: { category: 'samara', key: 'detail', value: 'Жигулёвский завод (с дегустацией)' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🧀',
+            title: 'Вкусная дегустация (сыр, чай или кофе)',
+            desc: 'Тепло, уютно и есть что попробовать и обсудить',
+            record: { category: 'samara', key: 'detail', value: 'Гастро-дегустация (сыр / чай / кофе)' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🏛️',
+            title: 'Бункер Сталина или тайные дворики',
+            desc: 'Атмосферные байки и история без скучного учебника',
+            record: { category: 'samara', key: 'detail', value: 'Бункер Сталина / атмосферная экскурсия' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🧭',
+            title: 'Найди что-нибудь необычное сам',
+            desc: 'Доверяю твоему вкусу в странных местах',
+            delegateJoke: true,
+            record: { category: 'samara', key: 'detail', value: 'Необычная экскурсия (ищу сам)' },
+            next: 'food_ask'
+          }
+        ]
+      },
+
+      samara_walk: {
+        eyebrow: 'Зимняя прогулка',
+        title: 'Где погуляем и захватим ли горячее?',
+        subtitle: 'Свежий воздух отлично перезагружает мозг.',
+        stepLabel: 'Самара • 2/3',
+        options: [
+          {
+            icon: '🌆',
+            title: 'Украшенный центр и набережная + кофе/глинтвейн',
+            desc: 'Максимально новогодний вайб',
+            record: { category: 'samara', key: 'detail', value: 'Центр и набережная с горячим кофе/глинтвейном' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🌲',
+            title: 'По парку с горячим напитком',
+            desc: 'Спокойно, снежно и подальше от шума',
+            record: { category: 'samara', key: 'detail', value: 'Зимний парк с кофе/глинтвейном' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🚶‍♀️',
+            title: 'Просто погулять без напитков',
+            desc: 'Походим, поболтаем, а дальше посмотрим',
+            record: { category: 'samara', key: 'detail', value: 'Прогулка по городу без напитков' },
+            next: 'food_ask'
+          }
+        ]
+      },
+
+      samara_active: {
+        eyebrow: 'Движуха в тепле',
+        title: 'Во что зарубимся?',
+        subtitle: 'И тепло, и весело, и есть повод немного посоревноваться.',
+        stepLabel: 'Самара • 2/3',
+        options: [
+          {
+            icon: '🎳',
+            title: 'Боулинг',
+            desc: 'Официально выясним, у кого лучше летит шар',
+            record: { category: 'samara', key: 'detail', value: 'Боулинг' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🔐',
+            title: 'Квест-комната',
+            desc: 'Потупить над загадками, поорать или почувствовать себя детективом',
+            record: { category: 'samara', key: 'activity', value: 'Квест-комната' },
+            next: 'samara_quest'
+          }
+        ]
+      },
+
+      samara_quest: {
+        eyebrow: 'Квест-комната',
+        title: 'Какой формат квеста выберем?',
+        subtitle: 'Можно пощекотать нервы или спокойно порешать загадки.',
+        stepLabel: 'Квест • Жанр',
+        options: [
+          {
+            icon: '👻',
+            title: 'Хоррор-квест',
+            desc: 'С актёрами или просто жуткой атмосферой — чтобы реально пробрало',
+            record: { category: 'samara', key: 'detail', value: 'Хоррор-квест' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🔍',
+            title: 'Детектив / мистика / приключение',
+            desc: 'Больше на логику, загадки и сюжет — без скримеров',
+            record: { category: 'samara', key: 'detail', value: 'Детектив / мистика / приключение' },
+            next: 'food_ask'
+          },
+          {
+            icon: '🗺️',
+            title: 'Выберем сюжет вместе',
+            desc: 'Посмотрим лучшие квесты Самары ближе к делу',
+            record: { category: 'samara', key: 'detail', value: 'Выберем сюжет квеста вместе' },
+            next: 'food_ask'
+          }
+        ]
+      },
+
+      /* --- ОБЩИЙ ФИНАЛЬНЫЙ БЛОК ЕДЫ ДЛЯ ВЫЛАЗОК В САМАРЕ --- */
+      food_ask: {
+        eyebrow: 'Бонусный вопрос',
+        title: 'Заодно заглянем куда-нибудь погреться и перекусить?',
+        subtitle: 'Без давления — можно просто оставить на волю случая.',
+        stepLabel: 'Самара • 3/3',
+        options: [
+          {
+            icon: '🍽️',
+            title: 'Да, я за',
+            desc: 'Выберем, когда и куда',
+            next: 'food_when'
+          },
+          {
+            icon: '✨',
+            title: 'По настроению — решим на месте',
+            desc: 'Проголодаемся или замёрзнем — сразу куда-нибудь зайдём',
+            record: { category: 'samara', key: 'food', value: 'По настроению — решим на месте' },
+            next: 'receipt'
+          },
+          {
+            icon: '🙅‍♀️',
+            title: 'Нет, обойдёмся',
+            desc: 'Только основная программа',
+            record: { category: 'samara', key: 'food', value: 'Без кафе' },
+            next: 'receipt'
+          }
+        ]
+      },
+
+      food_when: {
+        eyebrow: 'Тайминг перекуса',
+        title: 'Когда лучше зайти?',
+        subtitle: 'Чтобы правильно рассчитать силы.',
+        stepLabel: 'Кафе • 1/2',
+        options: [
+          {
+            icon: '⏪',
+            title: 'До основной программы',
+            desc: 'Сначала подкрепиться, потом подвиги',
+            record: { category: 'samara', key: 'foodWhen', value: 'До основной программы' },
+            next: 'food_where'
+          },
+          {
+            icon: '⏩',
+            title: 'После (заслужили!)',
+            desc: 'Согреться, поесть и обсудить впечатления',
+            record: { category: 'samara', key: 'foodWhen', value: 'После основной программы' },
+            next: 'food_where'
+          },
+          {
+            icon: '🎲',
+            title: 'Как пойдёт — по ситуации',
+            desc: 'Решим в процессе, смотря как проголодаемся',
+            record: { category: 'samara', key: 'foodWhen', value: 'Как пойдёт' },
+            next: 'food_where'
+          }
+        ]
+      },
+
+      food_where: {
+        eyebrow: 'Куда держим курс',
+        title: 'Какая кухня или формат?',
+        subtitle: 'От любимой классики до «зайдём в первое уютное место».',
+        stepLabel: 'Кафе • 2/2',
+        options: [
+          {
+            icon: '🥟',
+            title: 'Та самая хинкальная',
+            desc: 'Далеко, но ради неё можно и скататься — оно того стоит',
+            tag: 'Легендарный выбор',
+            record: { category: 'samara', key: 'foodWhere', value: 'Та самая хинкальная (ради неё скатаемся!)' },
+            next: 'receipt'
+          },
+          {
+            icon: '🍕',
+            title: 'Пиццерия / итальянская кухня',
+            desc: 'Тёплая пицца, паста и уют',
+            record: { category: 'samara', key: 'foodWhere', value: 'Пиццерия / итальянская кухня' },
+            next: 'receipt'
+          },
+          {
+            icon: '🍜',
+            title: 'Роллы / рамен / азиатское',
+            desc: 'Горячий рамен в мороз — отдельный вид кайфа',
+            record: { category: 'samara', key: 'foodWhere', value: 'Роллы / рамен / азиатская кухня' },
+            next: 'receipt'
+          },
+          {
+            icon: '🧁',
+            title: 'Уютная кофейня с десертами',
+            desc: 'Чай, кофе, что-нибудь сладкое и спокойный разговор',
+            record: { category: 'samara', key: 'foodWhere', value: 'Уютная кофейня с десертами' },
+            next: 'receipt'
+          },
+          {
+            icon: '🗺️',
+            title: 'Решим по пути',
+            desc: 'Куда глаза глядят и где вкусно пахнет',
+            record: { category: 'samara', key: 'foodWhere', value: 'Решим по пути' },
+            next: 'receipt'
+          },
+          {
+            icon: '🪄',
+            title: 'Выбери сам',
+            desc: 'Доверяю твоему гастрономическому чутью',
+            delegateJoke: true,
+            record: { category: 'samara', key: 'foodWhere', value: 'Выбираю сам' },
+            next: 'receipt'
+          }
+        ]
+      }
+    };
+
+    /* ==============================================================
+       ИСХОДЫ ДЛЯ БРОСКА D20 (2..19)
+       ============================================================== */
+    const D20_OUTCOMES = [
+      { title: 'Открытый каток + горячий кофе', desc: 'Идём кататься под огоньками, а потом греться в ближайшую кофейню.' },
+      { title: 'Кино в Космопорте (Дюна 3 / Мстители)', desc: 'Берём мягкие кресла и громкий блокбастер, чтобы забыть про сессию.' },
+      { title: 'Ленивый хоррор-вечер дома', desc: 'Выключаем свет, базовые вкусняшки уже на месте, плюс можем заказать пиццу.' },
+      { title: 'Самарские термы + вкусный ужин после', desc: 'Горячие бассейны на морозе и бани — идеальная перезагрузка между экзаменами.' },
+      { title: 'Жигулёвский завод с дегустацией', desc: 'Культурная программа с очень приятным финалом. После «Балтики» зайдёт идеально.' },
+      { title: 'Та самая хинкальная + прогулка по центру', desc: 'Да, ехать далековато — но куб сказал ехать, с кубом не спорят.' },
+      { title: 'Боулинг и пиццерия после', desc: 'Проверяем меткость на дорожке и заедаем результат тёплой пиццей.' },
+      { title: 'Забавные тесты прямо сейчас + каток в январе', desc: 'Двойное комбо: угараем онлайн сегодня и бронируем лёд на Самару.' },
+      { title: 'Бункер Сталина + горячий рамен', desc: 'Спускаемся под землю за историей, а потом греемся в азиатском месте.' },
+      { title: 'Хоррор-квест + горячий ужин после', desc: 'Сначала пугаемся и тупим над загадками, а потом отходим от страха в уютном месте.' },
+      { title: 'Зимняя прогулка по набережной с глинтвейном', desc: 'Никакой спешки, просто снег, огоньки и горячий напиток.' },
+      { title: 'Кино-хоррор + роллы', desc: 'Щекочем нервы в кинотеатре и заедаем стресс роллами.' },
+      { title: 'Гастро-дегустация (сыр / чай / кофе)', desc: 'Тёплый и вкусный формат на морозный январский вечер.' }
+    ];
+
+    /* ==============================================================
+       СОСТОЯНИЕ ПРИЛОЖЕНИЯ И СОХРАНЕНИЕ В LOCALSTORAGE
+       ============================================================== */
+    function getDefaultState() {
+      return {
+        screen: 'root',
+        history: [],
+        remoteChoice: null,
+        samara: {},
+        customText: '',
+        d20: {
+          hasRolledOnce: false,
+          rollCount: 0,
+          isRolling: false,
+          rigPhase: 'none',       // 'none' | 'loading' | 'bouncing' | 'edge'
+          lastRoll: null,
+          outcome: null,
+          prankStage: 'none'      // 'none' | 'nat20_initial' | 'error_modal' | 'broken_screen' | 'fix_modal' | 'fixed'
+        },
+        nat20Flowers: false,
+        nat20Rigged: false
+      };
+    }
+
+    let state = getDefaultState();
+    let rigTimers = [];
+    let rigAnimFrame = null;
+
+    function clearRigTimers() {
+      rigTimers.forEach(t => clearTimeout(t));
+      rigTimers = [];
+      if (rigAnimFrame) {
+        cancelAnimationFrame(rigAnimFrame);
+        rigAnimFrame = null;
+      }
+    }
+
+    function saveProgress() {
+      try {
+        const toSave = JSON.parse(JSON.stringify(state));
+        toSave.d20.isRolling = false;
+        toSave.d20.rigPhase = 'none';
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state = Object.assign(getDefaultState(), parsed);
+          state.d20 = Object.assign(getDefaultState().d20, parsed.d20 || {});
+          state.d20.isRolling = false;
+          state.d20.rigPhase = 'none';
+          if (['nat20_initial', 'error_modal', 'broken_screen', 'fix_modal'].includes(state.d20.prankStage)) {
+            state.screen = 'd20';
+          }
+        }
+      } catch (e) {
+        state = getDefaultState();
+      }
+    }
+
+    function resetAllProgress() {
+      clearRigTimers();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = getDefaultState();
+      closePrankModal();
+      stopCelebrationParticles();
+      d20Engine.setFaceInstant(20);
+      showBottomToast('Прогресс сброшен — можно тестить заново');
+      render();
+    }
+
+    /* ==============================================================
+       НАСТОЯЩИЙ 3D-ИКОСАЭДР D20 НА CANVAS (ВСЕ 20 ГРАНЕЙ 1..20)
+       ============================================================== */
+    const d20Engine = (function createD20Engine() {
+      // Векторные и кватернионные утилиты
+      function vSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+      function vAdd(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+      function vScale(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+      function vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+      function vCross(a, b) {
+        return [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0]
+        ];
+      }
+      function vNorm(a) {
+        const len = Math.hypot(a[0], a[1], a[2]) || 1;
+        return [a[0] / len, a[1] / len, a[2] / len];
+      }
+
+      function qNorm(q) {
+        const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+        return [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+      }
+      function qMul(a, b) {
+        return [
+          a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+          a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+          a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+          a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]
+        ];
+      }
+      function qAxisAngle(axis, angle) {
+        const n = vNorm(axis);
+        const half = angle * 0.5;
+        const s = Math.sin(half);
+        return [n[0] * s, n[1] * s, n[2] * s, Math.cos(half)];
+      }
+      function qRot(q, v) {
+        const x = q[0], y = q[1], z = q[2], w = q[3];
+        const vx = v[0], vy = v[1], vz = v[2];
+        const tx = 2 * (y * vz - z * vy);
+        const ty = 2 * (z * vx - x * vz);
+        const tz = 2 * (x * vy - y * vx);
+        return [
+          vx + w * tx + (y * tz - z * ty),
+          vy + w * ty + (z * tx - x * tz),
+          vz + w * tz + (x * ty - y * tx)
+        ];
+      }
+      function qSlerp(a, b, t) {
+        let bx = b[0], by = b[1], bz = b[2], bw = b[3];
+        let dot = a[0] * bx + a[1] * by + a[2] * bz + a[3] * bw;
+        if (dot < 0) {
+          dot = -dot;
+          bx = -bx; by = -by; bz = -bz; bw = -bw;
+        }
+        if (dot > 0.9995) {
+          return qNorm([
+            a[0] + t * (bx - a[0]),
+            a[1] + t * (by - a[1]),
+            a[2] + t * (bz - a[2]),
+            a[3] + t * (bw - a[3])
+          ]);
+        }
+        const theta0 = Math.acos(Math.min(1, Math.max(-1, dot)));
+        const sin0 = Math.sin(theta0);
+        const s0 = Math.sin((1 - t) * theta0) / sin0;
+        const s1 = Math.sin(t * theta0) / sin0;
+        return [
+          s0 * a[0] + s1 * bx,
+          s0 * a[1] + s1 * by,
+          s0 * a[2] + s1 * bz,
+          s0 * a[3] + s1 * bw
+        ];
+      }
+      function basisRowsToQuat(rx, ry, rz) {
+        // Матрица поворота со строками rx (X), ry (Y), rz (Z)
+        const m00 = rx[0], m01 = rx[1], m02 = rx[2];
+        const m10 = ry[0], m11 = ry[1], m12 = ry[2];
+        const m20 = rz[0], m21 = rz[1], m22 = rz[2];
+        const tr = m00 + m11 + m22;
+        let q;
+        if (tr > 0) {
+          const s = Math.sqrt(tr + 1.0) * 2;
+          q = [(m21 - m12) / s, (m02 - m20) / s, (m10 - m01) / s, 0.25 * s];
+        } else if (m00 > m11 && m00 > m22) {
+          const s = Math.sqrt(1.0 + m00 - m11 - m22) * 2;
+          q = [0.25 * s, (m01 + m10) / s, (m02 + m20) / s, (m21 - m12) / s];
+        } else if (m11 > m22) {
+          const s = Math.sqrt(1.0 + m11 - m00 - m22) * 2;
+          q = [(m01 + m10) / s, 0.25 * s, (m12 + m21) / s, (m02 - m20) / s];
+        } else {
+          const s = Math.sqrt(1.0 + m22 - m00 - m11) * 2;
+          q = [(m02 + m20) / s, (m12 + m21) / s, 0.25 * s, (m10 - m01) / s];
+        }
+        return qNorm(q);
+      }
+
+      // 1. Построение правильного икосаэдра
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const rawVerts = [
+        [-1,  phi,  0], [ 1,  phi,  0], [-1, -phi,  0], [ 1, -phi,  0],
+        [ 0, -1,  phi], [ 0,  1,  phi], [ 0, -1, -phi], [ 0,  1, -phi],
+        [ phi,  0, -1], [ phi,  0,  1], [-phi,  0, -1], [-phi,  0,  1]
+      ];
+      const verts = rawVerts.map(vNorm);
+
+      const rawFaces = [
+        [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+        [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+        [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+        [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]
+      ];
+
+      // Вычисляем нормали, центроиды и локальный базис (right, up, normal) каждой грани
+      const faces = rawFaces.map((idx) => {
+        let [a, b, c] = idx;
+        const center = vNorm(vScale(vAdd(vAdd(verts[a], verts[b]), verts[c]), 1 / 3));
+        let n = vNorm(vCross(vSub(verts[b], verts[a]), vSub(verts[c], verts[a])));
+        if (vDot(n, center) < 0) {
+          const tmp = b; b = c; c = tmp;
+          n = vScale(n, -1);
+        }
+        const toV0 = vSub(verts[a], center);
+        const up = vNorm(vSub(toV0, vScale(n, vDot(toV0, n))));
+        const right = vNorm(vCross(up, n));
+        return {
+          idx: [a, b, c],
+          center,
+          normal: n,
+          up,
+          right,
+          number: 0,
+          targetQuat: basisRowsToQuat(right, up, n)
+        };
+      });
+
+      // 2. Нумерация 1..20 (противоположные грани дают 21, грань 20 соседствует с гранью 2)
+      const oppositeOf = new Array(20).fill(-1);
+      for (let i = 0; i < 20; i++) {
+        for (let j = i + 1; j < 20; j++) {
+          if (vDot(faces[i].normal, faces[j].normal) < -0.99) {
+            oppositeOf[i] = j;
+            oppositeOf[j] = i;
+          }
+        }
+      }
+
+      function sharedVerts(fA, fB) {
+        return fA.idx.filter(v => fB.idx.includes(v));
+      }
+
+      // Назначаем грань 0 -> 20, её противоположную -> 1
+      faces[0].number = 20;
+      faces[oppositeOf[0]].number = 1;
+
+      // Находим соседа грани 0 и назначаем ему 2 (противоположной — 19)
+      let face2Idx = -1;
+      for (let j = 1; j < 20; j++) {
+        if (sharedVerts(faces[0], faces[j]).length === 2) {
+          face2Idx = j;
+          break;
+        }
+      }
+      faces[face2Idx].number = 2;
+      faces[oppositeOf[face2Idx]].number = 19;
+
+      // Остальные пары распределяем равномерно (сумма противоположных = 21)
+      const remainingNums = [3, 4, 5, 6, 7, 8, 9, 10];
+      let ptr = 0;
+      for (let i = 0; i < 20; i++) {
+        if (faces[i].number === 0) {
+          const val = remainingNums[ptr++];
+          faces[i].number = val;
+          faces[oppositeOf[i]].number = 21 - val;
+        }
+      }
+
+      const faceByNumber = {};
+      faces.forEach(f => { faceByNumber[f.number] = f; });
+
+      // 3. Ориентация для балансировки на общем ребре между гранью 2 и гранью 20
+      const f20 = faceByNumber[20];
+      const f2 = faceByNumber[2];
+      const sharedEdgeIdx = sharedVerts(f20, f2);
+      const nEdge = vNorm(vAdd(f20.normal, f2.normal));
+      let eUp = vNorm(vSub(verts[sharedEdgeIdx[1]], verts[sharedEdgeIdx[0]]));
+      let eRight = vNorm(vCross(eUp, nEdge));
+      if (vDot(eRight, f20.normal) < 0) {
+        eUp = vScale(eUp, -1);
+        eRight = vScale(eRight, -1);
+      }
+      const edgeBaseQuat = basisRowsToQuat(eRight, eUp, nEdge);
+
+      // Внутреннее состояние анимации куба
+      const engine = {
+        quat: faceByNumber[20].targetQuat.slice(),
+        posX: 0,       // смещение внутри арены (в долях от половины ширины)
+        posY: 0,
+        scale: 1,
+        glowIntensity: 0,
+        highlightEdge: false,
+        mode: 'idle',  // 'idle' | 'roll' | 'luck' | 'bounce' | 'edge'
+        rollStart: 0,
+        rollDur: 950,
+        rollStartQuat: null,
+        rollTargetQuat: faceByNumber[20].targetQuat.slice(),
+        rollSpinAxis: [0.6, 0.8, 0.25],
+        rollSpinTurns: 3,
+        rollCallback: null,
+        sparks: [],
+        lastTime: performance.now()
+      };
+
+      function getThemeColors() {
+        const d = state.d20;
+        if (d.prankStage === 'broken_screen') {
+          return {
+            base: [84, 90, 100],
+            stroke: '#8c96a4',
+            text: '#cbd2da',
+            glow: null,
+            broken: true
+          };
+        }
+        if (d.rigPhase !== 'none' || (d.lastRoll === 20 && !d.isRolling)) {
+          return {
+            base: [232, 178, 64],
+            stroke: '#fff0b3',
+            text: '#ffffff',
+            glow: 'rgba(255, 207, 92, 0.65)',
+            broken: false
+          };
+        }
+        if (d.lastRoll === 1 && !d.isRolling) {
+          return {
+            base: [186, 62, 70],
+            stroke: '#ff9e9e',
+            text: '#ffe8e8',
+            glow: 'rgba(255, 107, 107, 0.45)',
+            broken: false
+          };
+        }
+        return {
+          base: [52, 92, 134],
+          stroke: '#f4d38a',
+          text: '#fff6dd',
+          glow: 'rgba(244, 211, 138, 0.28)',
+          broken: false
+        };
+      }
+
+      function spawnArenaSparks(nx, ny, count = 16) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.6 + Math.random() * 4.2;
+          engine.sparks.push({
+            x: nx,
+            y: ny,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 2 + Math.random() * 2.5,
+            alpha: 1,
+            color: Math.random() > 0.35 ? '#ffe07d' : '#ffffff'
+          });
+        }
+      }
+
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+      function setFaceInstant(num) {
+        const f = faceByNumber[num] || faceByNumber[20];
+        engine.quat = f.targetQuat.slice();
+        engine.posX = 0;
+        engine.posY = 0;
+        engine.scale = 1;
+        engine.highlightEdge = false;
+        engine.mode = 'idle';
+      }
+
+      function startNormalRoll(targetNum, onDone) {
+        const f = faceByNumber[targetNum] || faceByNumber[20];
+        engine.mode = 'roll';
+        engine.posX = 0;
+        engine.posY = 0;
+        engine.scale = 1;
+        engine.highlightEdge = false;
+        engine.rollStart = performance.now();
+        engine.rollDur = 1050;
+        engine.rollStartQuat = engine.quat.slice();
+        engine.rollTargetQuat = f.targetQuat.slice();
+        engine.rollSpinAxis = vNorm([
+          (Math.random() - 0.5) * 2 + 0.6,
+          (Math.random() - 0.5) * 2 + 0.8,
+          (Math.random() - 0.5) * 1.2
+        ]);
+        engine.rollSpinTurns = 3 + Math.random() * 1.4;
+        engine.rollCallback = onDone;
+      }
+
+      function renderToCanvas(now) {
+        const canvas = document.getElementById('d20-3d-canvas');
+        if (!canvas) {
+          engine.lastTime = now;
+          return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) {
+          engine.lastTime = now;
+          return;
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const dt = Math.min(0.05, (now - engine.lastTime) / 1000);
+        engine.lastTime = now;
+
+        // Обновление анимации в зависимости от режима
+        if (engine.mode === 'idle') {
+          if (state.d20.prankStage !== 'broken_screen') {
+            // Лёгкое живое покачивание в состоянии покоя
+            const targetFace = faceByNumber[state.d20.lastRoll || 20] || f20;
+            const wobX = Math.sin(now * 0.0014) * 0.11;
+            const wobY = Math.cos(now * 0.0011) * 0.12;
+            const wobQ = qMul(qAxisAngle([1, 0, 0], wobX), qAxisAngle([0, 1, 0], wobY));
+            engine.quat = qMul(wobQ, targetFace.targetQuat);
+          }
+        } else if (engine.mode === 'roll') {
+          const p = Math.min(1, (now - engine.rollStart) / engine.rollDur);
+          const ep = easeOutCubic(p);
+          const baseQ = qSlerp(engine.rollStartQuat, engine.rollTargetQuat, ep);
+          // Дополнительное затухающее вращение, чтобы мелькали разные грани
+          const spinRemaining = (1 - ep) * Math.PI * 2 * engine.rollSpinTurns;
+          const spinQ = qAxisAngle(engine.rollSpinAxis, spinRemaining);
+          engine.quat = qNorm(qMul(spinQ, baseQ));
+          engine.scale = 1 + Math.sin(p * Math.PI) * 0.12;
+
+          if (p >= 1) {
+            engine.quat = engine.rollTargetQuat.slice();
+            engine.scale = 1;
+            engine.mode = 'idle';
+            const cb = engine.rollCallback;
+            engine.rollCallback = null;
+            if (cb) cb();
+          }
+        } else if (engine.mode === 'luck') {
+          // Ускоряющееся раскручивание во время «Загрузки удачи»
+          const speed = 2.2 + engine.glowIntensity * 5.8;
+          const stepQ = qAxisAngle([0.65, 0.85, 0.35], dt * speed);
+          engine.quat = qNorm(qMul(stepQ, engine.quat));
+          engine.scale = 0.98 + engine.glowIntensity * 0.14;
+        }
+
+        const theme = getThemeColors();
+        const radius = Math.min(w, h) * 0.34 * engine.scale;
+        const cx = w * 0.5 + engine.posX * (w * 0.5 - radius - 14);
+        const cy = h * 0.5 + engine.posY * (h * 0.5 - radius - 14);
+
+        // Внешнее свечение и пунктирный круг в центре арены
+        if (theme.glow) {
+          const grad = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius * 1.65);
+          grad.addColorStop(0, theme.glow);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius * 1.65, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (engine.mode === 'idle' || engine.mode === 'roll') {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(now * 0.00035);
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 1.24, 0, Math.PI * 2);
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = theme.broken
+            ? 'rgba(140, 150, 164, 0.25)'
+            : (state.d20.lastRoll === 20 ? 'rgba(255, 214, 102, 0.72)' : 'rgba(244, 211, 138, 0.28)');
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Поворот всех вершин
+        const rotVerts = verts.map(v => qRot(engine.quat, v));
+        const camDist = 3.6;
+
+        function project(v) {
+          const persp = camDist / (camDist - v[2]);
+          return [cx + v[0] * radius * persp, cy - v[1] * radius * persp, persp];
+        }
+
+        const lightDir = vNorm([-0.38, 0.58, 0.72]);
+
+        // Сортируем видимые грани по глубине (painter's algorithm)
+        const drawList = [];
+        for (let i = 0; i < faces.length; i++) {
+          const f = faces[i];
+          const nRot = qRot(engine.quat, f.normal);
+          if (nRot[2] <= -0.15) continue;
+          const v0 = rotVerts[f.idx[0]];
+          const v1 = rotVerts[f.idx[1]];
+          const v2 = rotVerts[f.idx[2]];
+          const avgZ = (v0[2] + v1[2] + v2[2]) / 3;
+          drawList.push({ f, nRot, v0, v1, v2, avgZ });
+        }
+        drawList.sort((a, b) => a.avgZ - b.avgZ);
+
+        // Отрисовка каждой видимой треугольной грани + 3D-перспективная цифра
+        for (let i = 0; i < drawList.length; i++) {
+          const item = drawList[i];
+          const p0 = project(item.v0);
+          const p1 = project(item.v1);
+          const p2 = project(item.v2);
+
+          // Проверка ориентации в 2D (backface culling)
+          const area2 = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
+          if (area2 > 0) continue; // В экранных координатах (Y вниз) видимая CCW грань имеет отрицательный cross
+
+          const diff = Math.max(0, vDot(item.nRot, lightDir));
+          const shade = 0.36 + diff * 0.64;
+          const spec = Math.pow(Math.max(0, vDot(item.nRot, vNorm([0, 0.3, 0.95]))), 8) * 55;
+
+          const rCol = Math.min(255, Math.round(theme.base[0] * shade + spec));
+          const gCol = Math.min(255, Math.round(theme.base[1] * shade + spec));
+          const bCol = Math.min(255, Math.round(theme.base[2] * shade + spec));
+
+          ctx.beginPath();
+          ctx.moveTo(p0[0], p0[1]);
+          ctx.lineTo(p1[0], p1[1]);
+          ctx.lineTo(p2[0], p2[1]);
+          ctx.closePath();
+
+          ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+          ctx.fill();
+          ctx.strokeStyle = theme.stroke;
+          ctx.lineWidth = 1.65;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+
+          // Рисуем цифру в точной 3D-перспективе на грани
+          if (item.nRot[2] > 0.14) {
+            const c3 = vScale(vAdd(vAdd(item.v0, item.v1), item.v2), 1 / 3);
+            const pc = project(c3);
+            const rRot = qRot(engine.quat, item.f.right);
+            const uRot = qRot(engine.quat, item.f.up);
+            const s = radius * pc[2] * 0.42;
+
+            const ax = rRot[0] * s;
+            const ay = -rRot[1] * s;
+            const bx = -uRot[0] * s;
+            const by = uRot[1] * s;
+
+            ctx.save();
+            ctx.transform(ax, ay, bx, by, pc[0], pc[1]);
+            ctx.globalAlpha = Math.min(1, (item.nRot[2] - 0.10) * 2.2);
+            ctx.fillStyle = item.f.number === 20 && !theme.broken ? '#ffffff' : theme.text;
+            ctx.font = '900 1.05px Inter, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const label = theme.broken ? 'ERR' : String(item.f.number);
+            if (theme.broken) {
+              ctx.font = '900 0.65px ui-monospace, monospace';
+            }
+            ctx.fillText(label, 0, 0.04);
+
+            // Подчёркивание под 6 и 9
+            if (!theme.broken && (item.f.number === 6 || item.f.number === 9)) {
+              ctx.fillRect(-0.28, 0.56, 0.56, 0.11);
+            }
+            ctx.restore();
+          }
+        }
+
+        // Красная трещина в сломанном состоянии (пранк 503)
+        if (theme.broken) {
+          ctx.save();
+          ctx.strokeStyle = '#ff6b6b';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx - radius * 0.25, cy - radius * 0.58);
+          ctx.lineTo(cx + radius * 0.08, cy - radius * 0.08);
+          ctx.lineTo(cx - radius * 0.12, cy + radius * 0.18);
+          ctx.lineTo(cx + radius * 0.24, cy + radius * 0.64);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Подсветка острого ребра между 2 и 20 в момент балансировки
+        if (engine.highlightEdge) {
+          const ep0 = project(rotVerts[sharedEdgeIdx[0]]);
+          const ep1 = project(rotVerts[sharedEdgeIdx[1]]);
+          ctx.save();
+          ctx.strokeStyle = '#ffffff';
+          ctx.shadowColor = '#ffd166';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ep0[0], ep0[1]);
+          ctx.lineTo(ep1[0], ep1[1]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Искры от ударов об стенки арены
+        for (let i = engine.sparks.length - 1; i >= 0; i--) {
+          const sp = engine.sparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vx *= 0.94;
+          sp.vy *= 0.94;
+          sp.alpha -= 0.032;
+          if (sp.alpha <= 0) {
+            engine.sparks.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = sp.alpha;
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      return {
+        engine,
+        faceByNumber,
+        edgeBaseQuat,
+        qAxisAngle,
+        qMul,
+        qSlerp,
+        qNorm,
+        setFaceInstant,
+        startNormalRoll,
+        spawnArenaSparks,
+        renderToCanvas
+      };
+    })();
+
+    /* ==============================================================
+       УВЕДОМЛЕНИЯ (ВНУТРЕННЯЯ ПЛАШКА-ПОДКОЛКА И НИЖНИЙ ТОСТ)
+       ============================================================== */
+    function triggerDelegateJoke() {
+      playSoundJoke();
+      let idx = Math.floor(Math.random() * DELEGATE_JOKE_PHRASES.length);
+      if (idx === lastJokeIndex && DELEGATE_JOKE_PHRASES.length > 1) {
+        idx = (idx + 1) % DELEGATE_JOKE_PHRASES.length;
+      }
+      lastJokeIndex = idx;
+      activeInlineJoke = DELEGATE_JOKE_PHRASES[idx];
+
+      if (inlineJokeFadeTimer) clearTimeout(inlineJokeFadeTimer);
+      if (inlineJokeHideTimer) clearTimeout(inlineJokeHideTimer);
+
+      inlineJokeFadeTimer = setTimeout(() => {
+        const el = document.getElementById('joke-banner-inline');
+        if (el) el.classList.add('fading');
+      }, 3300);
+
+      inlineJokeHideTimer = setTimeout(() => {
+        activeInlineJoke = null;
+        const el = document.getElementById('joke-banner-inline');
+        if (el) {
+          el.classList.remove('show', 'fading');
+        }
+      }, 3700);
+    }
+
+    let toastTimer = null;
+    function showBottomToast(msg) {
+      const el = document.getElementById('toast-bottom');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2600);
+    }
+
+    /* ==============================================================
+       МОДАЛЬНЫЕ ОКНА: ПРАНК 503 / «5 ТЫЩ» / ПРЕДУПРЕЖДЕНИЕ НА 20
+       ============================================================== */
+    function isPrankLocked() {
+      return state.screen === 'd20' && (
+        ['error_modal', 'broken_screen', 'fix_modal'].includes(state.d20.prankStage) ||
+        state.d20.rigPhase !== 'none'
+      );
+    }
+
+    function triggerPrankErrorModal() {
+      state.d20.prankStage = 'error_modal';
+      saveProgress();
+      playSoundErrorGlitch();
+      renderPrankModal();
+    }
+
+    function triggerPrankFixModal() {
+      state.d20.prankStage = 'fix_modal';
+      saveProgress();
+      playSoundFixed();
+      spawnNat20Celebration();
+      renderPrankModal();
+    }
+
+    function completePrankFix() {
+      state.d20.prankStage = 'fixed';
+      state.nat20Flowers = true;
+      saveProgress();
+      closePrankModal();
+      d20Engine.setFaceInstant(20);
+      playSoundLuteNat20();
+      spawnNat20Celebration();
+      render();
+    }
+
+    function closePrankModal() {
+      const overlay = document.getElementById('prank-modal');
+      const secBtn = document.getElementById('prank-modal-btn-secondary');
+      if (secBtn) secBtn.style.display = 'none';
+      if (overlay) overlay.classList.remove('open');
+    }
+
+    function showReroll20WarningModal() {
+      playSoundClick();
+      const overlay = document.getElementById('prank-modal');
+      const box = document.getElementById('prank-modal-box');
+      const icon = document.getElementById('prank-modal-icon');
+      const code = document.getElementById('prank-modal-code');
+      const title = document.getElementById('prank-modal-title');
+      const text = document.getElementById('prank-modal-text');
+      const btn = document.getElementById('prank-modal-btn');
+      const secBtn = document.getElementById('prank-modal-btn-secondary');
+
+      box.className = 'modal-box fix-style';
+      icon.textContent = '⚠️🌸';
+      code.style.display = 'none';
+      title.textContent = 'Подожди, у тебя же 20!';
+      text.textContent = 'Если перебросишь куб сейчас — этот легендарный результат пропадёт. Точно хочешь рискнуть?';
+      btn.className = 'modal-btn fix-btn';
+      btn.textContent = 'Ой, нет, оставляю 20!';
+      btn.onclick = closePrankModal;
+
+      secBtn.style.display = 'block';
+      secBtn.className = 'modal-btn ghost-btn';
+      secBtn.textContent = 'Да, перебросить';
+      secBtn.onclick = function () {
+        closePrankModal();
+        rollD20(null, true);
+      };
+
+      overlay.classList.add('open');
+    }
+
+    function renderPrankModal() {
+      const overlay = document.getElementById('prank-modal');
+      const box = document.getElementById('prank-modal-box');
+      const icon = document.getElementById('prank-modal-icon');
+      const code = document.getElementById('prank-modal-code');
+      const title = document.getElementById('prank-modal-title');
+      const text = document.getElementById('prank-modal-text');
+      const btn = document.getElementById('prank-modal-btn');
+      const secBtn = document.getElementById('prank-modal-btn-secondary');
+
+      secBtn.style.display = 'none';
+
+      if (state.d20.prankStage === 'error_modal') {
+        box.className = 'modal-box error-style';
+        icon.textContent = '⚠️';
+        code.style.display = 'inline-block';
+        code.textContent = 'HTTP 503 • SERVICE UNAVAILABLE';
+        title.textContent = 'Ошибка соединения с сервером';
+        text.textContent = 'Не удалось подтвердить награду «Цветы за Крит 20». Сервер не отвечает — возможно, плохое соединение или сбой транзакции.';
+        btn.className = 'modal-btn err-btn';
+        btn.textContent = 'ОК, продолжить';
+        btn.onclick = function () {
+          state.d20.prankStage = 'broken_screen';
+          saveProgress();
+          closePrankModal();
+          stopCelebrationParticles();
+          render();
+        };
+        overlay.classList.add('open');
+      } else if (state.d20.prankStage === 'fix_modal') {
+        box.className = 'modal-box fix-style';
+        icon.textContent = '🔧✨';
+        code.style.display = 'none';
+        title.textContent = 'Я всё починил, 5 тыщ с тебя)';
+        text.textContent = 'Букет отвоевал, сервер починил — никто у тебя его не заберёт. Забирай свой заслуженный Крит 20 🌸';
+        btn.className = 'modal-btn fix-btn';
+        btn.textContent = 'Ладно, забираю приз 😌';
+        btn.onclick = completePrankFix;
+        overlay.classList.add('open');
+      } else {
+        closePrankModal();
+      }
+    }
+
+    /* ==============================================================
+       НАВИГАЦИЯ И ОБРАБОТЧИКИ
+       ============================================================== */
+    function navigateTo(nextScreen, pushHistory = true) {
+      if (isPrankLocked()) {
+        if (state.d20.prankStage === 'broken_screen') {
+          triggerPrankFixModal();
+        }
+        return;
+      }
+      if (pushHistory && state.screen !== nextScreen) {
+        state.history.push(state.screen);
+      }
+      state.screen = nextScreen;
+      saveProgress();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBack() {
+      if (state.screen === 'd20' && state.d20.prankStage === 'broken_screen') {
+        triggerPrankFixModal();
+        return;
+      }
+      if (isPrankLocked()) return;
+
+      playSoundClick();
+      if (state.history.length > 0) {
+        state.screen = state.history.pop();
+      } else {
+        state.screen = 'root';
+      }
+      saveProgress();
+      render();
+    }
+
+    function handleOptionSelect(opt) {
+      playSoundClick();
+      if (opt.delegateJoke) {
+        triggerDelegateJoke();
+      }
+
+      if (opt.record) {
+        if (opt.record.category === 'remote') {
+          state.remoteChoice = opt.record.value;
+        } else if (opt.record.category === 'samara') {
+          if (opt.record.key === 'activity') {
+            state.samara = {};
+            state.customText = '';
+          }
+          state.samara[opt.record.key] = opt.record.value;
+        }
+      }
+
+      if (opt.action === 'open_d20') {
+        navigateTo('d20');
+        return;
+      }
+
+      if (opt.next) {
+        navigateTo(opt.next);
+      }
+    }
+
+    /* ==============================================================
+       ЛОГИКА БРОСКА D20 И СЦЕНЫ «ХОЧУ 20 👉👈»
+       ============================================================== */
+    function handleDiceCanvasClick() {
+      if (state.d20.isRolling || state.d20.rigPhase !== 'none') return;
+      if (state.d20.prankStage === 'broken_screen') {
+        triggerPrankFixModal();
+        return;
+      }
+      if (isPrankLocked()) return;
+
+      // Защита от случайного сброса, если на кубе уже горит 20
+      if (state.d20.lastRoll === 20) {
+        showReroll20WarningModal();
+        return;
+      }
+      rollD20();
+    }
+
+    function rollD20(forceValue = null, skipWarning = false) {
+      if (state.d20.isRolling || state.d20.rigPhase !== 'none') return;
+      if (state.d20.prankStage === 'broken_screen') {
+        triggerPrankFixModal();
+        return;
+      }
+      if (isPrankLocked()) return;
+      if (!skipWarning && forceValue === null && state.d20.lastRoll === 20) {
+        showReroll20WarningModal();
+        return;
+      }
+
+      let result;
+      if (typeof forceValue === 'number') {
+        result = forceValue;
+      } else if (!state.d20.hasRolledOnce) {
+        // Первый бросок ради шутки всегда 1 (Котенёв)
+        result = 1;
+        state.d20.hasRolledOnce = true;
+      } else {
+        // Дальше абсолютно честный d20 (1..20)
+        result = Math.floor(Math.random() * 20) + 1;
+      }
+
+      state.d20.rollCount = (state.d20.rollCount || 0) + 1;
+      state.d20.isRolling = true;
+      state.d20.prankStage = 'none';
+      stopCelebrationParticles();
+      playSoundRoll();
+      render();
+
+      d20Engine.startNormalRoll(result, () => {
+        finalizeRoll(result, false);
+      });
+    }
+
+    function finalizeRoll(result, isRigged) {
+      state.d20.isRolling = false;
+      state.d20.rigPhase = 'none';
+      state.d20.lastRoll = result;
+
+      if (result === 1) {
+        state.d20.outcome = null;
+        state.d20.prankStage = 'none';
+        playSoundCrit1();
+      } else if (result === 20) {
+        state.d20.outcome = null;
+        if (isRigged) state.nat20Rigged = true;
+        state.d20.prankStage = state.nat20Flowers ? 'fixed' : 'nat20_initial';
+        d20Engine.setFaceInstant(20);
+        playSoundLuteNat20();
+        spawnNat20Celebration();
+      } else {
+        const pick = D20_OUTCOMES[Math.floor(Math.random() * D20_OUTCOMES.length)];
+        state.d20.outcome = pick;
+        state.d20.prankStage = 'none';
+        playSoundClick();
+      }
+
+      saveProgress();
+      render();
+    }
+
+    function shakeCardHit() {
+      const card = document.getElementById('app-card');
+      if (!card) return;
+      card.classList.remove('shake-hit');
+      void card.offsetWidth;
+      card.classList.add('shake-hit');
+    }
+
+    /* Полная замедленная сцена «Хочу 20 👉👈»:
+       1. Загрузка удачи (~12.5 сек, ~2 сек на каждую фразу)
+       2. 3D-отскоки от 3 стенок арены (~2.9 сек) с искрами и тряской
+       3. Балансировка на светящемся ребре между 2 и 20 (~4.0 сек) + «Должна будешь))»
+       4. Падение на грань 20 -> золотая вспышка и бардская лютня */
+    function startWant20Sequence() {
+      if (state.d20.isRolling || state.d20.rigPhase !== 'none') return;
+      if (isPrankLocked()) return;
+
+      clearRigTimers();
+      stopCelebrationParticles();
+      playSoundClick();
+
+      state.d20.isRolling = true;
+      state.d20.rigPhase = 'loading';
+      state.d20.prankStage = 'none';
+      render();
+
+      d20Engine.engine.mode = 'luck';
+      d20Engine.engine.posX = 0;
+      d20Engine.engine.posY = 0;
+      d20Engine.engine.highlightEdge = false;
+      d20Engine.engine.glowIntensity = 0;
+
+      const totalLoadMs = 12500; // ~2.0 сек на фразу + пауза на 100%
+      const loadStart = performance.now();
+      let lastPhraseIdx = -1;
+
+      function tickLoad(now) {
+        if (state.d20.rigPhase !== 'loading') return;
+        const elapsed = now - loadStart;
+        const pct = Math.min(100, (elapsed / totalLoadMs) * 100);
+        d20Engine.engine.glowIntensity = pct / 100;
+
+        const bar = document.getElementById('luck-bar-fill');
+        const pctEl = document.getElementById('luck-pct');
+        const phraseEl = document.getElementById('luck-phrase');
+
+        if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+        if (pctEl) pctEl.textContent = `${Math.round(pct)}%`;
+
+        // 5 первых фраз по ~2.15 сек, 6-я фраза «Готово! Держись...» в финале
+        const phraseIdx = pct >= 90
+          ? LUCK_LOAD_PHRASES.length - 1
+          : Math.min(LUCK_LOAD_PHRASES.length - 2, Math.floor((pct / 90) * (LUCK_LOAD_PHRASES.length - 1)));
+
+        if (phraseIdx !== lastPhraseIdx) {
+          lastPhraseIdx = phraseIdx;
+          if (phraseEl) phraseEl.textContent = LUCK_LOAD_PHRASES[phraseIdx];
+          playSoundLuckTick(phraseIdx);
+        }
+
+        if (elapsed < totalLoadMs) {
+          rigAnimFrame = requestAnimationFrame(tickLoad);
+        } else {
+          rigTimers.push(setTimeout(runBouncePhase, 420));
+        }
+      }
+
+      rigAnimFrame = requestAnimationFrame(tickLoad);
+    }
+
+    function runBouncePhase() {
+      state.d20.rigPhase = 'bouncing';
+      const phraseEl = document.getElementById('luck-phrase');
+      if (phraseEl) phraseEl.textContent = 'Запускаем куб по арене удачи!';
+
+      d20Engine.engine.mode = 'bounce';
+      d20Engine.engine.scale = 0.86;
+      playSoundRoll();
+
+      // Траектория 3 отскоков от стенок (~2.9 сек)
+      const segments = [
+        { from: [0, 0],        to: [-0.96, 0.25],  dur: 680, hit: true,  pitch: 0 },
+        { from: [-0.96, 0.25], to: [0.96, -0.35],  dur: 800, hit: true,  pitch: 35 },
+        { from: [0.96, -0.35], to: [-0.12, -0.94], dur: 740, hit: true,  pitch: 70 },
+        { from: [-0.12, -0.94], to: [0, 0.02],     dur: 680, hit: false, pitch: 0 }
+      ];
+
+      let segIdx = 0;
+      let segStart = performance.now();
+      let spinAxis = [0.8, 0.55, 0.3];
+
+      function tickBounce(now) {
+        if (state.d20.rigPhase !== 'bouncing') return;
+        const seg = segments[segIdx];
+        const t = Math.min(1, (now - segStart) / seg.dur);
+
+        // Лёгкая дуга перелёта
+        d20Engine.engine.posX = seg.from[0] + (seg.to[0] - seg.from[0]) * t;
+        d20Engine.engine.posY = seg.from[1] + (seg.to[1] - seg.from[1]) * t - Math.sin(t * Math.PI) * 0.14;
+
+        // Реальное 3D-вращение с мельканием всех цифр (замедляется к центру)
+        const rotSpeed = segIdx === segments.length - 1 ? 0.10 * (1 - t * 0.55) : 0.14;
+        const stepQ = d20Engine.qAxisAngle(spinAxis, rotSpeed);
+        d20Engine.engine.quat = d20Engine.qNorm(d20Engine.qMul(stepQ, d20Engine.engine.quat));
+
+        if (t >= 1) {
+          if (seg.hit) {
+            playSoundWallHit(seg.pitch);
+            shakeCardHit();
+            const canvas = document.getElementById('d20-3d-canvas');
+            if (canvas) {
+              const r = canvas.getBoundingClientRect();
+              const sx = r.width * 0.5 + seg.to[0] * (r.width * 0.44);
+              const sy = r.height * 0.5 + seg.to[1] * (r.height * 0.44);
+              d20Engine.spawnArenaSparks(sx, sy, 20);
+            }
+            // Меняем ось вращения после отскока
+            spinAxis = [
+              (Math.random() - 0.5) * 1.4 + 0.5,
+              (Math.random() - 0.5) * 1.4 + 0.5,
+              (Math.random() - 0.5) * 0.9
+            ];
+          }
+          segIdx++;
+          if (segIdx < segments.length) {
+            segStart = now;
+            rigAnimFrame = requestAnimationFrame(tickBounce);
+          } else {
+            runEdgeBalancePhase();
+          }
+        } else {
+          rigAnimFrame = requestAnimationFrame(tickBounce);
+        }
+      }
+
+      rigAnimFrame = requestAnimationFrame(tickBounce);
+    }
+
+    function runEdgeBalancePhase() {
+      state.d20.rigPhase = 'edge';
+      d20Engine.engine.mode = 'edge';
+      d20Engine.engine.posX = 0;
+      d20Engine.engine.posY = 0;
+      d20Engine.engine.scale = 1.06;
+      d20Engine.engine.highlightEdge = true;
+
+      const phraseEl = document.getElementById('luck-phrase');
+      if (phraseEl) phraseEl.textContent = 'Замер на самом ребре между 2 и 20...';
+      playSoundEdgeTension();
+
+      const startQuat = d20Engine.engine.quat.slice();
+      const edgeQuat = d20Engine.edgeBaseQuat;
+      const target20Quat = d20Engine.faceByNumber[20].targetQuat;
+      const phaseStart = performance.now();
+      const totalEdgeMs = 4200; // ~4.2 сек напряжённой балансировки на ребре
+      let bubbleShown = false;
+
+      function tickEdge(now) {
+        if (state.d20.rigPhase !== 'edge') return;
+        const elapsed = now - phaseStart;
+
+        if (elapsed < 650) {
+          // 1. Выход ровно на стык (ребро) между 2 и 20
+          const t = elapsed / 650;
+          const et = 1 - Math.pow(1 - t, 3);
+          d20Engine.engine.quat = d20Engine.qSlerp(startQuat, edgeQuat, et);
+        } else if (elapsed < 3450) {
+          // 2. Нервное покачивание на ребре + обманный крен в сторону «2»!
+          const bt = (elapsed - 650) / 2800; // 0..1
+          let tiltAngle = Math.sin(bt * Math.PI * 5.5) * 0.13;
+
+          // Обманный крен к грани 2 примерно на середине (bt: 0.35..0.72)
+          if (bt > 0.32 && bt < 0.74) {
+            const fakeEnv = Math.sin(((bt - 0.32) / 0.42) * Math.PI);
+            tiltAngle += fakeEnv * 0.32; // Поворот вокруг Y открывает левую грань (2)
+          }
+
+          // Показываем бабл «Должна будешь))» прямо на пике обманного крена
+          if (!bubbleShown && elapsed > 1850) {
+            bubbleShown = true;
+            const bubble = document.getElementById('edge-bubble');
+            if (bubble) bubble.classList.add('show');
+            if (phraseEl) phraseEl.textContent = 'Аккуратно подталкиваем грань...';
+            playSoundClick();
+          }
+
+          const tiltQ = d20Engine.qAxisAngle([0, 1, 0], tiltAngle);
+          const microNod = d20Engine.qAxisAngle([0, 0, 1], Math.sin(elapsed * 0.012) * 0.04);
+          d20Engine.engine.quat = d20Engine.qNorm(d20Engine.qMul(microNod, d20Engine.qMul(tiltQ, edgeQuat)));
+        } else if (elapsed < totalEdgeMs) {
+          // 3. Решающее падение на грань 20
+          d20Engine.engine.highlightEdge = false;
+          const ft = (elapsed - 3450) / (totalEdgeMs - 3450);
+          const eft = 1 - Math.pow(1 - ft, 3);
+          d20Engine.engine.quat = d20Engine.qSlerp(edgeQuat, target20Quat, eft);
+          d20Engine.engine.scale = 1.06 + Math.sin(ft * Math.PI) * 0.10;
+        } else {
+          d20Engine.engine.highlightEdge = false;
+          d20Engine.engine.scale = 1;
+          finalizeRoll(20, true);
+          return;
+        }
+
+        rigAnimFrame = requestAnimationFrame(tickEdge);
+      }
+
+      rigAnimFrame = requestAnimationFrame(tickEdge);
+    }
+
+    function handleNat20Action(mode) {
+      if (state.d20.prankStage === 'nat20_initial') {
+        triggerPrankErrorModal();
+        return;
+      }
+
+      playSoundClick();
+      state.nat20Flowers = true;
+      if (mode === 'only_flowers') {
+        navigateTo('receipt');
+      } else {
+        navigateTo('root');
+        showBottomToast('🌸 Цветы закреплены бонусом — выбирай досуг!');
+      }
+    }
+
+    /* ==============================================================
+       ФОРМИРОВАНИЕ ТЕКСТА ДЛЯ TELEGRAM И КОПИРОВАНИЯ
+       ============================================================== */
+    function buildSummaryLines() {
+      const rows = [];
+
+      if (state.remoteChoice) {
+        rows.push({ label: 'Пока мы в разных городах', value: state.remoteChoice });
+      }
+
+      if (state.customText && state.customText.trim()) {
+        rows.push({ label: 'Свой вариант', value: state.customText.trim() });
+      }
+
+      if (state.samara && state.samara.activity) {
+        rows.push({ label: 'В Самаре (январь)', value: state.samara.activity });
+      }
+      if (state.samara && state.samara.detail) {
+        rows.push({ label: 'Детали', value: state.samara.detail });
+      }
+      if (state.samara && state.samara.food) {
+        rows.push({ label: 'Еда / кафе', value: state.samara.food });
+      } else if (state.samara && (state.samara.foodWhen || state.samara.foodWhere)) {
+        const parts = [];
+        if (state.samara.foodWhen) parts.push(state.samara.foodWhen);
+        if (state.samara.foodWhere) parts.push(state.samara.foodWhere);
+        rows.push({ label: 'Кафе / перекус', value: parts.join(' • ') });
+      }
+
+      return rows;
+    }
+
+    function getFlowersBonusText() {
+      return state.nat20Rigged
+        ? 'Букет цветов! (Починено за 5 тыщ + должна будешь за подкрутку куба 😉)'
+        : 'Букет цветов! (Официально починено за 5 тыщ)';
+    }
+
+    function buildTelegramText() {
+      const lines = ['❄️ Официальный ответ на вопрос «а ты мне что?»', ''];
+      const rows = buildSummaryLines();
+
+      rows.forEach(r => {
+        lines.push(`• ${r.label}: ${r.value}`);
+      });
+
+      if (state.nat20Flowers) {
+        lines.push('');
+        lines.push(`🌸 БОНУС ЗА КРИТ 20: ${getFlowersBonusText()}`);
+      }
+
+      if (rows.length === 0 && !state.nat20Flowers) {
+        lines.push('• Пока просто присматриваюсь :)');
+      }
+
+      lines.push('');
+      lines.push('Одобрено, обжалованию не подлежит ✅');
+      return lines.join('\n');
+    }
+
+    function sendToTelegram() {
+      playSoundClick();
+      const text = encodeURIComponent(buildTelegramText());
+      const url = TELEGRAM_USERNAME
+        ? `https://t.me/${TELEGRAM_USERNAME}?text=${text}`
+        : `https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${text}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyReceiptText() {
+      playSoundClick();
+      const text = buildTelegramText();
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showBottomToast('📋 Текст квитанции скопирован!');
+        } else {
+          showBottomToast('Нажми «Отправить в Telegram» — текст подставится сам');
+        }
+      } catch (e) {
+        showBottomToast('Нажми «Отправить в Telegram» — текст подставится сам');
+      }
+    }
+
+    /* ==============================================================
+       РЕНДЕР ИНТЕРФЕЙСА
+       ============================================================== */
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderInlineJokeHTML() {
+      const showCls = activeInlineJoke ? ' show' : '';
+      return `<div id="joke-banner-inline" class="joke-banner-inline${showCls}" role="status" aria-live="polite">${activeInlineJoke ? escapeHTML(activeInlineJoke) : ''}</div>`;
+    }
+
+    function renderBadgesHTML() {
+      const badges = [];
+      if (state.nat20Flowers) {
+        badges.push(`<span class="badge-chip badge-flowers">🌸 Трофей Крит 20: Цветы бонусом</span>`);
+      }
+      if (state.remoteChoice && state.screen !== 'receipt') {
+        badges.push(`<span class="badge-chip badge-remote">🌍 Онлайн: ${escapeHTML(state.remoteChoice)}</span>`);
+      }
+      return badges.length ? `<div class="status-badges">${badges.join('')}</div>` : '';
+    }
+
+    function renderTopBar(stepLabel, showBack = true) {
+      const backBtn = showBack
+        ? `<button class="nav-btn" type="button" onclick="goBack()">← Назад</button>`
+        : `<span class="step-pill">🎄 Зима 2026/2027</span>`;
+      const rightPill = showBack
+        ? `<span class="step-pill">${escapeHTML(stepLabel)}</span>`
+        : `<button class="nav-btn" type="button" onclick="navigateTo('d20')" title="Кинуть d20">${getD20IconSVG(18, '20', 'gold')} d20</button>`;
+      return `<div class="top-bar">${backBtn}${rightPill}</div>`;
+    }
+
+    function renderTreeScreen(node) {
+      const isRoot = state.screen === 'root';
+      const optionsHTML = node.options.map((opt, idx) => {
+        const iconHTML = opt.isD20
+          ? `<div class="opt-icon">${getD20IconSVG(28, '20', 'gold')}</div>`
+          : `<div class="opt-icon">${opt.icon}</div>`;
+        const tagHTML = opt.tag ? `<span class="opt-tag">${escapeHTML(opt.tag)}</span>` : '';
+        const accentCls = opt.accent ? ` ${opt.accent}` : '';
+
+        return `
+          <button class="option-btn${accentCls}" type="button" data-opt-idx="${idx}">
+            ${iconHTML}
+            <div class="opt-body">
+              <div class="opt-title">${escapeHTML(opt.title)}</div>
+              ${opt.desc ? `<div class="opt-desc">${escapeHTML(opt.desc)}</div>` : ''}
+              ${tagHTML}
+            </div>
+            <span class="opt-arrow">›</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        ${renderTopBar(node.stepLabel || '', !isRoot)}
+        ${renderInlineJokeHTML()}
+        ${renderBadgesHTML()}
+        <div class="eyebrow">${escapeHTML(node.eyebrow)}</div>
+        <h1>${escapeHTML(node.title)}</h1>
+        <p class="subtitle">${escapeHTML(node.subtitle)}</p>
+        <div class="options-list">${optionsHTML}</div>
+      `;
+    }
+
+    function renderCustomInputScreen() {
+      return `
+        ${renderTopBar('Свой вариант', true)}
+        ${renderInlineJokeHTML()}
+        ${renderBadgesHTML()}
+        <div class="eyebrow">Свободный полёт фантазии</div>
+        <h2>Предложи свой вариант</h2>
+        <p class="subtitle">Напиши, куда хочется сходить или что поделать — я засуну это прямо в квитанцию.</p>
+        <textarea id="custom-idea-input" class="custom-textarea" placeholder="Например: пойти пить какао и обсуждать новую кампанию в D&D...">${escapeHTML(state.customText || '')}</textarea>
+        <div class="options-list">
+          <button class="option-btn primary-action" type="button" id="save-custom-btn">
+            <div class="opt-body">
+              <div class="opt-title">✨ Зафиксировать и оформить квитанцию</div>
+            </div>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderD20Screen() {
+      const d = state.d20;
+      const isBroken = d.prankStage === 'broken_screen';
+      const isRigging = d.rigPhase !== 'none';
+      const isNat20 = d.lastRoll === 20 && !isBroken && !d.isRolling && !isRigging;
+      const isCrit1 = d.lastRoll === 1 && !d.isRolling && !isRigging;
+
+      const showTeaser = !isBroken && !isNat20 && !state.nat20Flowers && !isRigging;
+      const teaserHTML = showTeaser
+        ? `<div class="d20-teaser">🎁 Спойлер: если выкинешь 20 — случится магия и тебя ждёт кое-что особенное (причём реальное). Проверим удачу?</div>`
+        : '';
+
+      const arenaCls = isRigging ? 'd20-arena rig-active' : 'd20-arena';
+
+      let resultBoxHTML = '';
+      let actionsHTML = '';
+
+      if (isRigging) {
+        resultBoxHTML = `
+          <div class="luck-box">
+            <div class="luck-meta">
+              <span>✨ Загрузка удачи</span>
+              <span id="luck-pct">0%</span>
+            </div>
+            <div class="luck-bar-track">
+              <div id="luck-bar-fill" class="luck-bar-fill"></div>
+            </div>
+            <div id="luck-phrase" class="luck-phrase">${escapeHTML(LUCK_LOAD_PHRASES[0])}</div>
+          </div>
+        `;
+      } else if (d.isRolling) {
+        resultBoxHTML = `
+          <div class="d20-result-box">
+            <div class="d20-result-title">Куб катится по столу...</div>
+            <div class="d20-result-text">Считаем модификаторы харизмы и новогодней удачи...</div>
+          </div>
+        `;
+      } else if (isBroken) {
+        resultBoxHTML = `
+          <div class="d20-result-box broken">
+            <div class="d20-result-title" style="color:#ff8a8a;">ERR_NO_FLOWERS_404 • Приз не найден</div>
+            <div class="d20-result-text">Соединение сброшено. Данные о броске «20» повреждены и не сохранились в базе наград.</div>
+          </div>
+        `;
+        actionsHTML = `
+          <button class="option-btn secondary-action" type="button" onclick="triggerPrankFixModal()">
+            <div class="opt-icon">${getD20IconSVG(24, '20', 'broken')}</div>
+            <div class="opt-body"><div class="opt-title">Перебросить куб</div></div>
+          </button>
+          <button class="option-btn secondary-action" type="button" onclick="triggerPrankFixModal()">
+            <div class="opt-body"><div class="opt-title">← Вернуться назад</div></div>
+          </button>
+        `;
+      } else if (isNat20) {
+        resultBoxHTML = `
+          <div class="d20-result-box nat20">
+            <div class="d20-result-title">✨ НАТУРАЛЬНАЯ ДВАДЦАТКА! Критический успех!</div>
+            <div class="d20-result-text">
+              Твой бросок Харизмы пробил потолок реальности. По правилам этой кампании я теперь официально обязан подарить тебе <b>цветы</b> 🌸
+            </div>
+          </div>
+        `;
+        actionsHTML = `
+          <button class="option-btn primary-action" type="button" onclick="handleNat20Action('only_flowers')">
+            <div class="opt-body">
+              <div class="opt-title">🌸 Забрать только цветы в квитанцию</div>
+              <div class="opt-desc">Оформить купон сразу на букет</div>
+            </div>
+          </button>
+          <button class="option-btn" type="button" onclick="handleNat20Action('with_activity')">
+            <div class="opt-icon">✨</div>
+            <div class="opt-body">
+              <div class="opt-title">Выбрать ещё и досуг (цветы сохранятся бонусом)</div>
+              <div class="opt-desc">Букет прикрепится золотым бонусом к любому твоему выбору</div>
+            </div>
+            <span class="opt-arrow">›</span>
+          </button>
+        `;
+      } else if (isCrit1) {
+        resultBoxHTML = `
+          <div class="d20-result-box crit1">
+            <div class="d20-result-title">💀 КРИТИЧЕСКИЙ ПРОВАЛ (1)!</div>
+            <div class="d20-result-text">
+              Куб вынес суровый приговор: садишься учить Котенёва и сдаёшь экзамен минимум на 4. Никаких развлечений... Хотя ладно, у нас есть лазейка.
+            </div>
+          </div>
+        `;
+        actionsHTML = `
+          <button class="option-btn primary-action" type="button" onclick="rollD20()">
+            <div class="opt-body">
+              <div class="opt-title">✨ Перебросить (даю вдохновение)</div>
+            </div>
+          </button>
+        `;
+      } else if (d.lastRoll && d.outcome) {
+        resultBoxHTML = `
+          <div class="d20-result-box">
+            <div class="d20-result-title">Выпало ${d.lastRoll}: ${escapeHTML(d.outcome.title)}</div>
+            <div class="d20-result-text">${escapeHTML(d.outcome.desc)}</div>
+          </div>
+        `;
+        actionsHTML = `
+          <button class="option-btn primary-action" type="button" id="accept-d20-btn">
+            <div class="opt-body">
+              <div class="opt-title">✅ Беру этот вариант в квитанцию!</div>
+            </div>
+          </button>
+          <button class="option-btn accent-d20" type="button" onclick="rollD20()">
+            <div class="opt-icon">${getD20IconSVG(26, '20', 'gold')}</div>
+            <div class="opt-body">
+              <div class="opt-title">Перебросить (даю вдохновение)</div>
+              <div class="opt-desc">А вдруг выпадет легендарная 20?</div>
+            </div>
+          </button>
+        `;
+      } else {
+        resultBoxHTML = `
+          <div class="d20-result-box">
+            <div class="d20-result-title">Испытай удачу!</div>
+            <div class="d20-result-text">Нажми на d20 — куб сам подберёт готовый план. Натуральная 20 скрывает легендарный приз, а единица... ну, сама увидишь.</div>
+          </div>
+        `;
+        actionsHTML = `
+          <button class="option-btn primary-action" type="button" onclick="rollD20()">
+            <div class="opt-body">
+              <div class="opt-title">Кинуть d20!</div>
+            </div>
+          </button>
+        `;
+      }
+
+      // Скромная кнопка «Хочу 20 👉👈» после 8 бросков без 20
+      const showWant20 = !isRigging && !d.isRolling && !isBroken && !isNat20 && !state.nat20Flowers && (d.rollCount >= WANT20_THRESHOLD);
+      const want20HTML = showWant20
+        ? `<div class="want20-wrap"><button class="want20-btn" type="button" onclick="startWant20Sequence()">Хочу 20 👉👈</button></div>`
+        : '';
+
+      const devPanelHTML = SHOW_DEV_TEST_BUTTON ? `
+        <div class="dev-panel">
+          <button class="dev-btn" type="button" onclick="rollD20(20, true)">🧪 Тест: честный Крит 20</button>
+          <button class="dev-btn" type="button" onclick="startWant20Sequence()">🧪 Тест: Хочу 20 👉👈</button>
+          <button class="dev-btn" type="button" onclick="resetAllProgress()">🔄 Сбросить прогресс</button>
+        </div>
+      ` : '';
+
+      return `
+        ${renderTopBar('Бросок d20', true)}
+        ${renderInlineJokeHTML()}
+        ${renderBadgesHTML()}
+        <div class="d20-stage">
+          <div class="eyebrow">Проверка удачи</div>
+          <h2>${isBroken ? 'Сбой системы наград' : 'Пусть решает куб'}</h2>
+          ${teaserHTML}
+          <div class="${arenaCls}">
+            <div id="edge-bubble" class="edge-bubble">Должна будешь))</div>
+            <canvas id="d20-3d-canvas" onclick="handleDiceCanvasClick()" title="Нажми, чтобы бросить d20"></canvas>
+          </div>
+          ${resultBoxHTML}
+          <div class="options-list" style="width:100%;">${actionsHTML}</div>
+          ${want20HTML}
+          ${devPanelHTML}
+        </div>
+      `;
+    }
+
+    function renderReceiptScreen() {
+      const rows = buildSummaryLines();
+      const rowsHTML = rows.length
+        ? rows.map(r => `
+            <div class="receipt-row">
+              <div class="receipt-label">${escapeHTML(r.label)}</div>
+              <div class="receipt-value">${escapeHTML(r.value)}</div>
+            </div>
+          `).join('')
+        : (!state.nat20Flowers ? `
+            <div class="receipt-row">
+              <div class="receipt-label">Статус</div>
+              <div class="receipt-value">Пока ничего не выбрано — вернись и потыкай меню :)</div>
+            </div>
+          ` : '');
+
+      const flowersHTML = state.nat20Flowers ? `
+        <div class="receipt-bonus">
+          <div class="receipt-label">🌸 Легендарный бонус (Крит 20)</div>
+          <div class="receipt-value">${escapeHTML(getFlowersBonusText())}</div>
+        </div>
+      ` : '';
+
+      return `
+        ${renderTopBar('Итог', true)}
+        ${renderInlineJokeHTML()}
+        <div class="eyebrow">Готово к отправке</div>
+        <h2>Твоя официальная квитанция</h2>
+        <p class="subtitle">Жми кнопку ниже — текст сам подставится в сообщение Telegram.</p>
+
+        <div class="receipt">
+          <div class="receipt-head">
+            <div>
+              <div class="receipt-num">КУПОН № 2027-SMR</div>
+              <div class="receipt-title">Ответ на «а ты мне что?»</div>
+            </div>
+            <div class="stamp">Одобрено</div>
+          </div>
+          ${rowsHTML}
+          ${flowersHTML}
+        </div>
+
+        <div class="options-list">
+          <button class="option-btn tg-action" type="button" onclick="sendToTelegram()">
+            <div class="opt-body">
+              <div class="opt-title">✈️ Отправить в Telegram</div>
+            </div>
+          </button>
+          <button class="option-btn secondary-action" type="button" onclick="copyReceiptText()">
+            <div class="opt-body">
+              <div class="opt-title">📋 Скопировать текст</div>
+            </div>
+          </button>
+          <button class="option-btn secondary-action" type="button" onclick="navigateTo('root', false)">
+            <div class="opt-body">
+              <div class="opt-title">✨ Потыкать другие ветки</div>
+            </div>
+          </button>
+        </div>
+      `;
+    }
+
+    function render() {
+      const card = document.getElementById('app-card');
+      if (!card) return;
+
+      card.classList.remove('nat20-glow', 'glitch-card');
+      if (state.screen === 'd20') {
+        if (state.d20.prankStage === 'broken_screen') {
+          card.classList.add('glitch-card');
+        } else if ((state.d20.lastRoll === 20 && !state.d20.isRolling) || state.d20.rigPhase !== 'none') {
+          card.classList.add('nat20-glow');
+        }
+      } else if (state.nat20Flowers && state.screen === 'receipt') {
+        card.classList.add('nat20-glow');
+      }
+
+      if (state.screen === 'd20') {
+        card.innerHTML = renderD20Screen();
+        const acceptBtn = document.getElementById('accept-d20-btn');
+        if (acceptBtn && state.d20.outcome) {
+          acceptBtn.onclick = function () {
+            playSoundClick();
+            state.samara = {
+              activity: `Куб d20 (${state.d20.lastRoll}): ${state.d20.outcome.title}`,
+              detail: state.d20.outcome.desc
+            };
+            navigateTo('receipt');
+          };
+        }
+        renderPrankModal();
+      } else if (state.screen === 'custom_input') {
+        card.innerHTML = renderCustomInputScreen();
+        const saveBtn = document.getElementById('save-custom-btn');
+        const input = document.getElementById('custom-idea-input');
+        if (saveBtn && input) {
+          saveBtn.onclick = function () {
+            const val = input.value.trim();
+            if (!val) {
+              showBottomToast('Напиши хоть пару слов :)');
+              input.focus();
+              return;
+            }
+            playSoundClick();
+            state.customText = val;
+            navigateTo('receipt');
+          };
+        }
+      } else if (state.screen === 'receipt') {
+        card.innerHTML = renderReceiptScreen();
+      } else {
+        const node = TREE[state.screen] || TREE.root;
+        card.innerHTML = renderTreeScreen(node);
+        const btns = card.querySelectorAll('[data-opt-idx]');
+        btns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-opt-idx'));
+            const opt = node.options[idx];
+            if (opt) handleOptionSelect(opt);
+          });
+        });
+      }
+    }
+
+    /* ==============================================================
+       АНИМАЦИЯ СНЕГА, 3D-КУБА И ПРАЗДНИЧНЫХ ЭФФЕКТОВ КРИТА 20
+       ============================================================== */
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+
+    let snowflakes = [];
+    let fxParticles = [];
+    let shockwaves = [];
+
+    function resizeCanvases() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      snowCanvas.width = w;
+      snowCanvas.height = h;
+      fxCanvas.width = w;
+      fxCanvas.height = h;
+
+      if (snowflakes.length === 0) {
+        const count = Math.min(70, Math.floor(w / 10));
+        for (let i = 0; i < count; i++) {
+          snowflakes.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 1.2 + Math.random() * 2.6,
+            vy: 0.45 + Math.random() * 1.1,
+            vx: (Math.random() - 0.5) * 0.4,
+            alpha: 0.25 + Math.random() * 0.55,
+            sway: Math.random() * Math.PI * 2
+          });
+        }
+      }
+    }
+
+    function spawnNat20Celebration() {
+      const cx = fxCanvas.width / 2;
+      const cy = fxCanvas.height * 0.36;
+
+      shockwaves.push({ x: cx, y: cy, r: 10, maxR: Math.max(fxCanvas.width, fxCanvas.height) * 0.65, alpha: 0.9 });
+      shockwaves.push({ x: cx, y: cy, r: 2, maxR: Math.max(fxCanvas.width, fxCanvas.height) * 0.45, alpha: 0.7 });
+
+      const colors = ['#ffd166', '#ff8fa3', '#ffb3c6', '#ffe8a3', '#ffffff', '#ff5d8f'];
+      for (let i = 0; i < 85; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.6 + Math.random() * 5.8;
+        const isStar = Math.random() > 0.45;
+        fxParticles.push({
+          x: cx + (Math.random() - 0.5) * 30,
+          y: cy + (Math.random() - 0.5) * 30,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.2,
+          size: isStar ? 4 + Math.random() * 4 : 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.16,
+          isStar: isStar,
+          gravity: isStar ? 0.06 : 0.045,
+          decay: 0.006 + Math.random() * 0.006
+        });
+      }
+    }
+
+    function stopCelebrationParticles() {
+      fxParticles = [];
+      shockwaves = [];
+      if (fxCtx) fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    }
+
+    function drawStar(ctx, x, y, r, rot, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.lineTo(Math.cos(a + Math.PI / 4) * (r * 0.35), Math.sin(a + Math.PI / 4) * (r * 0.35));
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPetal(ctx, x, y, size, rot, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size * 0.75, size * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateLoop(now) {
+      // 1. Падающий снег
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (let i = 0; i < snowflakes.length; i++) {
+        const s = snowflakes[i];
+        s.sway += 0.015;
+        s.y += s.vy;
+        s.x += s.vx + Math.sin(s.sway) * 0.35;
+
+        if (s.y > snowCanvas.height + 5) {
+          s.y = -5;
+          s.x = Math.random() * snowCanvas.width;
+        }
+        if (s.x > snowCanvas.width + 5) s.x = -5;
+        if (s.x < -5) s.x = snowCanvas.width + 5;
+
+        snowCtx.beginPath();
+        snowCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(225, 242, 255, ${s.alpha})`;
+        snowCtx.fill();
+      }
+
+      // 2. Рендер 3D-куба d20 (если открыт экран d20)
+      if (state.screen === 'd20') {
+        d20Engine.renderToCanvas(now || performance.now());
+      }
+
+      // 3. Праздничные эффекты Крита 20
+      if (fxParticles.length > 0 || shockwaves.length > 0) {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += 11;
+          sw.alpha *= 0.94;
+          fxCtx.beginPath();
+          fxCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          fxCtx.strokeStyle = `rgba(255, 214, 102, ${sw.alpha})`;
+          fxCtx.lineWidth = 4;
+          fxCtx.stroke();
+          if (sw.alpha < 0.03 || sw.r > sw.maxR) {
+            shockwaves.splice(i, 1);
+          }
+        }
+
+        for (let i = fxParticles.length - 1; i >= 0; i--) {
+          const p = fxParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          p.alpha -= p.decay;
+
+          if (p.isStar) {
+            drawStar(fxCtx, p.x, p.y, p.size, p.rot, p.color, p.alpha);
+          } else {
+            drawPetal(fxCtx, p.x, p.y, p.size, p.rot, p.color, p.alpha);
+          }
+
+          if (p.alpha <= 0 || p.y > fxCanvas.height + 30) {
+            fxParticles.splice(i, 1);
+          }
+        }
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    /* ==============================================================
+       ЗАПУСК ПРИЛОЖЕНИЯ
+       ============================================================== */
+    let appInitialized = false;
+    function initApp() {
+      if (appInitialized) return;
+      appInitialized = true;
+      resizeCanvases();
+      loadProgress();
+      d20Engine.setFaceInstant(state.d20.lastRoll || 20);
+      render();
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    window.onload = initApp;
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      initApp();
+    }
+  </script>
+</body>
+</html>
